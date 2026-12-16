@@ -71,6 +71,8 @@
     "platform_grey_on": "/assets/Traps/Platforms/Grey On.png",
     "platform_chain": "/assets/Traps/Platforms/Chain.png",
     "dust_particle": "/assets/Other/Dust Particle.png",
+    "bolt_coil": "/assets/VFX/BoltCoil.png",
+    "bolt_kick": "/assets/VFX/BoltKick.png",
     "impact_yellow": "/assets/VFX/DeathAnimations/impact_yellow/spritesheet.png",
     "lightning_burst_violet": "/assets/VFX/DeathAnimations/lightning_burst_violet/spritesheet.png",
     "sparkle_burst_blue": "/assets/VFX/DeathAnimations/sparkle_burst_blue/spritesheet.png",
@@ -81,6 +83,7 @@
   },
   "gameplaySounds": {
     "jump": "/assets/Sounds/Player Jump.mp3",
+    "bolt_jump": "/assets/Sounds/Bolt Launch.wav",
     "double_jump": "/assets/Sounds/Player Double Jump.mp3",
     "collect": "/assets/Sounds/Fruit Collect.mp3",
     "level_complete": "/assets/Sounds/Level Complete.mp3",

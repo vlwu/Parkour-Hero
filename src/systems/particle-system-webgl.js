@@ -161,7 +161,7 @@ export class ParticleSystemWebGL {
             'dust_particle', 'sand_particle', 'mud_particle', 'ice_particle', 
             'slime_particles', 'snail_die', 'radish_leaves', 'bee_bullet_pieces', 
             'plant_bullet_pieces', 'trunk_bullet_pieces', 'ghost_particles',
-            'impact_yellow', 'lightning_burst_violet', 'sparkle_burst_blue',
+            'bolt_kick', 'impact_yellow', 'lightning_burst_violet', 'sparkle_burst_blue',
             'spark_burst_yellow', 'skull_burst_white', 'smoke_burst_brown', 'spell_death_red'
         ];
         
@@ -200,7 +200,7 @@ export class ParticleSystemWebGL {
                 angle = (direction === 'right' ? Math.PI : 0) + (Math.random() - 0.5) * (Math.PI / 4);
                 speed *= 0.5;
             }
-            else if (type === 'wing_flap') {
+            else if (type === 'wing_flap' || type === 'bolt_trail') {
                 angle = (Math.PI / 2) + (Math.random() - 0.5) * (Math.PI / 3);
             }
             else if (type === 'radiant_ray') {
@@ -238,7 +238,7 @@ export class ParticleSystemWebGL {
 
             p.vx = Math.cos(angle) * speed;
             p.vy = Math.sin(angle) * speed;
-            p.life = config.life + Math.random() * 0.3;
+            p.life = config.life + Math.random() * (config.lifeVariance ?? 0.3);
             p.maxLife = p.life;
             
             p.size = config.size || (type === 'slime_puddle' ? 16 : 10 + Math.random() * 6);
@@ -330,7 +330,9 @@ export class ParticleSystemWebGL {
                     p.animation.frameTimer += dt;
                     if (p.animation.frameTimer >= p.animation.frameSpeed) {
                         p.animation.frameTimer = 0;
-                        p.animation.currentFrame = (p.animation.currentFrame + 1) % p.animation.frameCount;
+                        p.animation.currentFrame = p.spriteKey === 'bolt_kick'
+                            ? Math.min(p.animation.currentFrame + 1, p.animation.frameCount - 1)
+                            : (p.animation.currentFrame + 1) % p.animation.frameCount;
                     }
                 }
             }

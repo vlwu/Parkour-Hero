@@ -271,10 +271,7 @@ export class PlayerStateSystem {
             if (ctrl.charge === 1) {
                 const x = pos.x + col.width / 2;
                 const y = pos.y + col.height / 2;
-                if (!wasFull) {
-                    eventBus.publish('createParticles', { x, y, type: 'lightning_burst_violet' });
-                    ctrl.chargeSparkTimer = 0;
-                }
+                if (!wasFull) ctrl.chargeSparkTimer = 0;
                 ctrl.chargeSparkTimer -= dt;
                 if (ctrl.chargeSparkTimer <= 0) {
                     ctrl.chargeSparkTimer = 0.14;
@@ -332,15 +329,25 @@ export class PlayerStateSystem {
                 // Jump height scales with the square of launch speed.
                 vel.vy = -ctrl.jumpForce * Math.sqrt(1 + ctrl.charge);
                 if (ctrl.charge > 0) {
+                    ctrl.launchTrailTime = 0.08 + ctrl.charge * 0.18;
+                    ctrl.jumpParticleTimer = 0;
+                    eventBus.publish(EVENTS.CAMERA_SHAKE_REQUESTED, {
+                        intensity: 2 + 4 * ctrl.charge, duration: 0.06 + 0.08 * ctrl.charge
+                    });
                     eventBus.publish('createParticles', {
                         x: pos.x + col.width / 2, y: pos.y + col.height - 4, type: 'bolt_launch'
                     });
                 }
+                const charge = ctrl.charge;
                 ctrl.charge = 0;
                 ctrl.jumpCount = 1;
                 ctrl.jumpBufferTimer = 0;
                 ctrl.coyoteTimer = 0;
-                eventBus.publish('playSound', { key: 'jump', volume: 0.8, channel: 'SFX' });
+                eventBus.publish('playSound', {
+                    key: charge > 0 ? 'bolt_jump' : 'jump',
+                    playbackRate: charge > 0 ? 0.85 + 0.15 * charge : 1,
+                    channel: 'SFX'
+                });
                 this._transitionTo(entityId, new JumpState(entityId, entityManager), entityManager);
             } else if (justPressedJump && col.isAgainstWall && !col.isGrounded) {
                 // Wall Jump
@@ -397,10 +404,16 @@ export class PlayerStateSystem {
         if (state.currentState === 'jump' && ctrl.jumpCount === 1) {
             ctrl.jumpParticleTimer -= dt;
             if (ctrl.jumpParticleTimer <= 0) {
-                ctrl.jumpParticleTimer = 0.05;
-                eventBus.publish('createParticles', { x: pos.x + col.width / 2, y: pos.y + col.height, type: 'jump_trail' });
+                const boosted = ctrl.launchTrailTime > 0;
+                ctrl.jumpParticleTimer = boosted ? 0.025 : 0.05;
+                eventBus.publish('createParticles', {
+                    x: pos.x + col.width / 2, y: pos.y + col.height,
+                    type: boosted ? 'bolt_trail' : 'jump_trail'
+                });
             }
+            ctrl.launchTrailTime = Math.max(0, ctrl.launchTrailTime - dt);
         } else {
+            ctrl.launchTrailTime = 0;
             ctrl.jumpParticleTimer = 0;
         }
     }

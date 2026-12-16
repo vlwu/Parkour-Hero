@@ -67,7 +67,15 @@ test('Dusk cannot double jump but can glide, release and land without auto-jumpi
 });
 
 test('Bolt cancels on release, boosts only the first jump and keeps a normal double jump', t => {
+    const sounds = [];
+    const listen = ({ key }) => sounds.push(key);
+    eventBus.subscribe('playSound', listen);
+    t.after(() => eventBus.unsubscribe('playSound', listen));
     const effects = [];
+    const shakes = [];
+    const shake = value => shakes.push(value);
+    eventBus.subscribe('cameraShakeRequested', shake);
+    t.after(() => eventBus.unsubscribe('cameraShakeRequested', shake));
     const record = ({ type }) => effects.push(type);
     eventBus.subscribe('createParticles', record);
     t.after(() => eventBus.unsubscribe('createParticles', record));
@@ -84,17 +92,26 @@ test('Bolt cancels on release, boosts only the first jump and keeps a normal dou
     for (let i = 0; i < 40; i++) tick();
     assert.equal(sprite.animationState, 'charge');
     assert.equal(sprite.animationFrame, 5);
+    for (let i = 0; i < 30; i++) tick();
+    assert.ok(effects.filter(type => type === 'bolt_charge').length >= 6);
+    assert.equal(shakes.length, 0);
+    sounds.length = 0;
     input.jump = input.jumpPressedThisFrame = true;
     tick();
     assert.equal(vel.vy, -ctrl.jumpForce * Math.SQRT2);
-    assert.equal(effects.filter(type => type === 'lightning_burst_violet').length, 1);
-    assert.ok(effects.includes('bolt_charge'));
-    assert.ok(effects.includes('bolt_launch'));
+    assert.deepEqual(sounds, ['bolt_jump']);
+    assert.ok(!effects.includes('lightning_burst_violet'));
+    assert.equal(effects.filter(type => type === 'bolt_launch').length, 1);
+    assert.equal(shakes.length, 1);
+    assert.ok(effects.includes('bolt_trail'));
     assert.equal(ctrl.charge, 0);
     col.isGrounded = false;
     input.jumpPressedThisFrame = true;
     tick();
     assert.equal(vel.vy, -ctrl.jumpForce + PLAYER_CONSTANTS.GRAVITY / 60);
+    assert.deepEqual(sounds, ['bolt_jump', 'double_jump']);
+    assert.equal(ctrl.launchTrailTime, 0);
+    assert.equal(shakes.length, 1);
 });
 
 test('a replay can unlock both heroes, counts each level once and survives save cloning', t => {

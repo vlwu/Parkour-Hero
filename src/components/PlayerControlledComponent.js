@@ -19,6 +19,7 @@ export class PlayerControlledComponent {
         this.chargeDuration = stats.chargeDuration;
         this.charge = 0;
         this.chargeSparkTimer = 0;
+        this.launchTrailTime = 0;
         this.isGliding = false;
         this.landingTimer = 0;
         this.maxJumps = stats.maxJumps || 2;

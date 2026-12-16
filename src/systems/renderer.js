@@ -489,6 +489,18 @@ export class Renderer {
                 
                 renderX += offsetX;
                 renderY += offsetY;
+
+                // Anchor the electric loop to Bolt even on moving platforms.
+                if (playerCtrl.charge === 1 && renderable.animationState === 'charge') {
+                    const coil = this.textures.bolt_coil;
+                    const size = coil.height;
+                    const frame = Math.floor(this.sceneryTime * 16) % (coil.width / size);
+                    addToBatch(coil, [
+                        renderX + (renderable.width - size) / 2, renderY + (renderable.height - size) / 2,
+                        size, size, coil.atlasRegion.x + frame * size, coil.atlasRegion.y,
+                        size, size, 0, 1, 0, 1, 1, 1, 1
+                    ]);
+                }
                 
                 if (renderable.animationState === 'cling') {
                     const clingOffset = renderable.direction === 'left' ? -PLAYER_CONSTANTS.CLING_OFFSET : PLAYER_CONSTANTS.CLING_OFFSET;
