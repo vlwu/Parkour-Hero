@@ -14,11 +14,21 @@ import { EnemyComponent } from '../components/EnemyComponent.js';
 import { TILESET_CONFIG, TILESET_CONFIG_SPECIAL, SPECIAL_TILE_ID_OFFSET, getTileProperties } from '../entities/tile-definitions.js';
 import { CollisionComponent } from '../components/CollisionComponent.js';
 import { TrapComponent } from '../components/TrapComponent.js';
+import { getTerrainDetails } from './terrain-details.js';
 import { eventBus } from '../utils/event-bus.js';
 
 const MAX_SPRITES_PER_BATCH = 5000;
 const ATTRIBUTES_PER_INSTANCE = 15; // Increased from 11 to 15 for 4-float color tint
 const INSTANCE_STRIDE = ATTRIBUTES_PER_INSTANCE * 4;
+
+const HORIZON_ROWS = {
+    background_green: 1,
+    background_brown: 2,
+    background_red: 2,
+    background_yellow: 2,
+    background_pink: 3,
+    background_purple: 3,
+};
 
 const fractionalPlatformTypes = [
     'wood_third_h', 'wood_third_v', 'wood_ninth_sq', 'wood_four_ninths_sq',
@@ -35,6 +45,8 @@ export class Renderer {
     this.previewMode = false;
     this.backgroundOffset = { x: 0, y: 0 };
     this.currentLevel = null;
+    this.sceneryTime = 0;
+    this.terrainDetails = [];
     this.atlas = null;
     this.ghostTrails = [];
 
@@ -55,6 +67,13 @@ export class Renderer {
         camera_offset: gl.getUniformLocation(this.backgroundProgram, 'u_camera_offset'),
         camera_zoom: gl.getUniformLocation(this.backgroundProgram, 'u_camera_zoom'),
         texture_size: gl.getUniformLocation(this.backgroundProgram, 'u_texture_size'),
+        clouds: gl.getUniformLocation(this.backgroundProgram, 'u_clouds'),
+        horizons: gl.getUniformLocation(this.backgroundProgram, 'u_horizons'),
+        horizon_size: gl.getUniformLocation(this.backgroundProgram, 'u_horizon_size'),
+        horizon_row: gl.getUniformLocation(this.backgroundProgram, 'u_horizon_row'),
+        camera_position: gl.getUniformLocation(this.backgroundProgram, 'u_camera_position'),
+        cloud_offset: gl.getUniformLocation(this.backgroundProgram, 'u_cloud_offset'),
+        cloud_size: gl.getUniformLocation(this.backgroundProgram, 'u_cloud_size'),
     };
 
     this.textures = {};
@@ -182,6 +201,8 @@ export class Renderer {
 
   preRenderLevel(level, entityManager) {
     this.currentLevel = level;
+    this.sceneryTime = 0;
+    this.terrainDetails = getTerrainDetails(level.tiles);
     this.backgroundOffset = { x: 0, y: 0 };
     const gl = this.gl;
     this.staticBatches.clear();
@@ -313,6 +334,7 @@ export class Renderer {
   }
 
   update(dt) {
+      this.sceneryTime += dt;
       if (this.currentLevel) {
           this.backgroundOffset.x += this.currentLevel.backgroundScroll.x * dt;
           this.backgroundOffset.y += this.currentLevel.backgroundScroll.y * dt;
@@ -519,6 +541,23 @@ export class Renderer {
             }
         }
 
+        // Draw details after characters so grass can cross in front of their feet.
+        const details = this.textures.terrain_details;
+        if (details?.atlasRegion) {
+            const size = TILESET_CONFIG.tileWidth;
+            const windFrame = Math.floor(this.sceneryTime * 6);
+            for (const detail of this.terrainDetails) {
+                if (!camera.isVisible(detail.x, detail.y, size, size)) continue;
+                const column = detail.column || (windFrame + detail.phase) % 4;
+                addToBatch(details, [
+                    detail.x, detail.y, size, size,
+                    details.atlasRegion.x + column * size,
+                    details.atlasRegion.y + detail.row * size,
+                    size, size, detail.flip, 1, 0, 1, 1, 1, 1
+                ]);
+            }
+        }
+
         const trapEntities = entityManager.query([TrapComponent]);
         for (const entityId of trapEntities) {
             const trap = entityManager.getComponent(entityId, TrapComponent).trap;
@@ -711,6 +750,22 @@ export class Renderer {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, textureInfo.glTexture);
     gl.uniform1i(this.backgroundUniforms.texture, 0);
+
+    const clouds = this.textures.background_clouds;
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, clouds?.glTexture ?? textureInfo.glTexture);
+    gl.uniform1i(this.backgroundUniforms.clouds, 1);
+    gl.uniform2f(this.backgroundUniforms.cloud_size, clouds?.width ?? 0, clouds?.height ?? 0);
+    gl.uniform2f(this.backgroundUniforms.cloud_offset, camera.renderX * 0.24 - this.sceneryTime * 8, camera.renderY * 0.14);
+
+    const horizons = this.textures.background_horizons;
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, horizons?.glTexture ?? textureInfo.glTexture);
+    gl.uniform1i(this.backgroundUniforms.horizons, 2);
+    gl.uniform2f(this.backgroundUniforms.horizon_size, horizons?.width ?? 0, horizons?.height ?? 0);
+    gl.uniform1f(this.backgroundUniforms.horizon_row, HORIZON_ROWS[bgAssetKey] ?? 0);
+    gl.uniform2f(this.backgroundUniforms.camera_position, camera.renderX, camera.renderY);
+    gl.activeTexture(gl.TEXTURE0);
 
     gl.uniform2f(this.backgroundUniforms.resolution, this.canvas.width, this.canvas.height);
     gl.uniform2f(this.backgroundUniforms.camera_offset, camera.renderX + Math.round(this.backgroundOffset.x), camera.renderY + Math.round(this.backgroundOffset.y));

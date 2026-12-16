@@ -16,6 +16,9 @@
     "button_click": "/assets/Sounds/Button Click.mp3"
   },
   "gameplayImages": {
+    "background_horizons": "/assets/Background/Horizons.png",
+    "background_clouds": "/assets/Background/Clouds.png",
+    "terrain_details": "/assets/Terrain/Details.png",
     "background_blue": "/assets/Background/Blue.png",
     "background_brown": "/assets/Background/Brown.png",
     "background_gray": "/assets/Background/Gray.png",
