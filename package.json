@@ -7,7 +7,7 @@
     "dev": "vite",
     "preview": "vite preview",
     "build": "rimraf dist release && vite build",
-    "version": "npm run build"
+    "version": "node scripts/sync-manifest-version.js && npm run build"
   },
   "devDependencies": {
     "rimraf": "^5.0.7",

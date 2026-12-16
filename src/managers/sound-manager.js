@@ -55,7 +55,7 @@ export class SoundManager {
     this.settings.musicPlaying = false;
 
     this.musicAudio = null;
-    this.isLevelActive = false;
+    this.hasEnteredGame = false;
 
     this.subscriptions = [];
 
@@ -70,11 +70,11 @@ export class SoundManager {
         if (this.audioContext.state === 'suspended') {
             this.audioContext.resume().then(() => {
                 this.audioUnlocked = true;
-                if (this.isLevelActive) this.resumeMusic();
+                this.playMusic();
             }).catch(() => {});
         } else if (this.audioContext.state === 'running') {
             this.audioUnlocked = true;
-            if (this.isLevelActive) this.resumeMusic();
+            this.playMusic();
         }
         
         ['click', 'keydown', 'touchstart'].forEach(evt => {
@@ -101,10 +101,6 @@ export class SoundManager {
 
     // Music control integrations
     subscribeAndTrack('levelLoaded', this.onLevelLoaded);
-    subscribeAndTrack('gamePaused', this.onGamePaused);
-    subscribeAndTrack('gameResumed', this.onGameResumed);
-    subscribeAndTrack('levelComplete', this.onLevelComplete);
-    subscribeAndTrack('exitToMenu', this.onExitToMenu);
 
     subscribeAndTrack('toggleMusic', this.toggleMusic);
     subscribeAndTrack('setMusicVolume', ({volume}) => this.setMusicVolume(volume));
@@ -128,15 +124,15 @@ export class SoundManager {
   }
 
   async playMusic() {
-    if (!this.isLevelActive) return;
+    if (!this.hasEnteredGame) return;
     this._initMusicAudio();
 
     const track = MUSIC_TRACKS[this.settings.currentTrackIndex];
     if (!track) return;
 
-    const targetSrc = window.location.origin + track.path;
+    const targetSrc = new URL(track.path, window.location.href).href;
     if (this.musicAudio.src !== targetSrc) {
-        this.musicAudio.src = track.path;
+        this.musicAudio.src = targetSrc;
     }
 
     this.musicAudio.volume = this.getMusicVolume();
@@ -169,30 +165,6 @@ export class SoundManager {
     this.publishSettingsUpdate();
   }
 
-  resumeMusic() {
-    if (!this.isLevelActive) return;
-    this._initMusicAudio();
-    this.musicAudio.volume = this.getMusicVolume();
-
-    if (this.settings.enabled && this.settings.musicEnabled) {
-        if (this.musicAudio.paused) {
-            this.musicAudio.play().then(() => {
-                this.settings.musicPlaying = true;
-                this.publishSettingsUpdate();
-            }).catch(() => {
-                this.settings.musicPlaying = false;
-                this.publishSettingsUpdate();
-            });
-        } else {
-            this.settings.musicPlaying = true;
-            this.publishSettingsUpdate();
-        }
-    } else {
-        this.settings.musicPlaying = false;
-        this.publishSettingsUpdate();
-    }
-  }
-
   stopMusic() {
     if (this.musicAudio) {
         this.musicAudio.pause();
@@ -216,7 +188,7 @@ export class SoundManager {
     if (this.musicAudio) {
         this.musicAudio.volume = this.getMusicVolume();
     }
-    if (enabled && this.isLevelActive) {
+    if (enabled && this.hasEnteredGame) {
         this.playMusic();
     } else {
         this.pauseMusic();
@@ -231,7 +203,7 @@ export class SoundManager {
 
   skipMusic(direction = 1) {
     this.settings.currentTrackIndex = (this.settings.currentTrackIndex + direction + MUSIC_TRACKS.length) % MUSIC_TRACKS.length;
-    if (this.isLevelActive) {
+    if (this.hasEnteredGame) {
         this.playMusic();
     } else {
         this.publishSettingsUpdate();
@@ -243,7 +215,7 @@ export class SoundManager {
     if (this.settings.musicPlaying) {
         this.pauseMusic();
     } else {
-        this.resumeMusic();
+        this.playMusic();
     }
   }
 
@@ -259,27 +231,9 @@ export class SoundManager {
   }
 
   onLevelLoaded() {
-    this.isLevelActive = true;
+    if (this.hasEnteredGame) return;
+    this.hasEnteredGame = true;
     this.playMusic();
-  }
-
-  onGamePaused() {
-    // Music plays continuously through pause menu/modals
-  }
-
-  onGameResumed() {
-    if (this.isLevelActive) {
-        this.resumeMusic();
-    }
-  }
-
-  onLevelComplete() {
-    // Music plays continuously through level complete menu
-  }
-
-  onExitToMenu() {
-    this.isLevelActive = false;
-    this.stopMusic();
   }
 
   destroy() {
@@ -457,7 +411,7 @@ export class SoundManager {
       this.stopAll();
       this.pauseMusic();
     } else {
-      if (this.isLevelActive) {
+      if (this.hasEnteredGame) {
           this.playMusic();
       }
     }

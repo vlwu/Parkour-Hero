@@ -231,7 +231,7 @@ export class Engine {
         deltaTime = 0.25;
     }
 
-    this.transitionSystem.update(deltaTime);
+    this.transitionSystem.update(Math.min(deltaTime, 0.05));
 
     this.accumulator += deltaTime;
 
@@ -297,7 +297,7 @@ export class Engine {
 
   async loadLevel(sectionIndex, levelIndex) {
     const levelData = await this.levelManager.getLevelData(sectionIndex, levelIndex);
-    if (!levelData) { this.stop(); return; }
+    if (!levelData) return;
 
     this._resetForNewLevel();
 
@@ -408,15 +408,14 @@ export class Engine {
   }
 
   render(renderDeltaTime) {
-    if (!this.currentLevel) return;
-
-    this.renderer.renderScene(this.camera, this.currentLevel, this.entityManager);
-    this.particleSystem.render(this.camera);
-
     this.ctx.clearRect(0, 0, this.ctx.canvas.width, this.ctx.canvas.height);
-    this.effectsSystem.render(this.ctx, this.camera);
-    this.hud.drawGameHUD(this.ctx, this.camera, this.currentLevel, renderDeltaTime, this.entityManager, this.playerEntityId);
-    this.uiSystem.render(this.ctx, this.timeScale > 0);
+    if (this.currentLevel) {
+        this.renderer.renderScene(this.camera, this.currentLevel, this.entityManager);
+        this.particleSystem.render(this.camera);
+        this.effectsSystem.render(this.ctx, this.camera);
+        this.hud.drawGameHUD(this.ctx, this.camera, this.currentLevel, renderDeltaTime, this.entityManager, this.playerEntityId);
+        this.uiSystem.render(this.ctx, this.timeScale > 0);
+    }
     this.transitionSystem.render(this.ctx);
   }
 

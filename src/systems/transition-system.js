@@ -1,14 +1,13 @@
-import { eventBus } from '../utils/event-bus.js';
-
 const DIAMOND_SIZE = 128;
-const FADE_IN_DURATION = 0.6;
-const FADE_OUT_DURATION = 0.6;
+const ROW_STEP = DIAMOND_SIZE / 2;
+const TILE_DURATION = 0.36;
+const FADE_IN_DURATION = 0.5;
+const FADE_OUT_DURATION = 0.55;
 
 export class TransitionSystem {
     constructor(canvas, assets) {
         this.canvas = canvas;
-        this.assets = assets;
-        this.transitionSprite = this.assets.transition;
+        this.transitionSprite = assets.transition;
         this.state = 'idle'; // idle, fading-in, covered, fading-out
         this.progress = 0;
         this.diamonds = [];
@@ -19,15 +18,12 @@ export class TransitionSystem {
 
     _initializeDiamonds() {
         if (!this.transitionSprite) return;
-        const cols = Math.ceil(this.canvas.width / DIAMOND_SIZE) + 2;
-        const rows = Math.ceil(this.canvas.height / (DIAMOND_SIZE * 0.75)) + 2;
-        for (let y = 0; y < rows; y++) {
-            for (let x = 0; x < cols; x++) {
-                this.diamonds.push({
-                    x: (x - 1) * DIAMOND_SIZE + (y % 2 === 0 ? DIAMOND_SIZE / 2 : 0),
-                    y: (y - 1) * DIAMOND_SIZE * 0.75,
-                    diagonalPos: ((x - 1) * DIAMOND_SIZE) + ((y - 1) * DIAMOND_SIZE * 0.75),
-                });
+        const { width, height } = this.canvas;
+        for (let y = 0; y <= height + ROW_STEP; y += ROW_STEP) {
+            const offset = y % DIAMOND_SIZE;
+            for (let x = offset - DIAMOND_SIZE; x <= width + DIAMOND_SIZE; x += DIAMOND_SIZE) {
+                const diagonal = Math.min(1, Math.max(0, (x + y) / (width + height)));
+                this.diamonds.push({ x, y, delay: diagonal * (1 - TILE_DURATION) });
             }
         }
     }
@@ -48,14 +44,13 @@ export class TransitionSystem {
             if (this.progress >= 1) {
                 this.progress = 1;
                 this.state = 'covered';
-                if (this.onCoverCallback) {
-                    this.onCoverCallback().then(() => {
-                        this.state = 'fading-out';
-                    });
-                    this.onCoverCallback = null;
-                } else {
+                const onCover = this.onCoverCallback;
+                this.onCoverCallback = null;
+                Promise.resolve().then(onCover).catch(error => {
+                    console.error('Could not load the next level:', error);
+                }).finally(() => {
                     this.state = 'fading-out';
-                }
+                });
             }
         } else if (this.state === 'fading-out') {
             this.progress -= dt / FADE_OUT_DURATION;
@@ -76,30 +71,12 @@ export class TransitionSystem {
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
 
-        const easedProgress = this.state === 'fading-in' || this.state === 'covered'
-            ? 1 - Math.pow(1 - this.progress, 3)
-            : this.progress * this.progress * this.progress;
-
-        const maxDiagonal = this.canvas.width + this.canvas.height + DIAMOND_SIZE;
-        const waveEdge = maxDiagonal * easedProgress;
-        const waveThickness = 400;
-
         for (const diamond of this.diamonds) {
-            const dist = waveEdge - diamond.diagonalPos;
-            let scale = 0;
-
-            if (this.state === 'fading-in' || this.state === 'covered') {
-                if (dist > 0) {
-                    scale = Math.min(1.0, dist / waveThickness);
-                }
-            } else {
-                 scale = Math.max(0, Math.min(1.0, (waveEdge - diamond.diagonalPos) / waveThickness));
-            }
-
-            scale = Math.max(0, Math.min(1, scale));
-
-            if (scale > 0.01) {
-                const scaledSize = DIAMOND_SIZE * scale;
+            const progress = Math.max(0, Math.min(1, (this.progress - diamond.delay) / TILE_DURATION));
+            if (progress > 0) {
+                const scale = progress * progress * (3 - 2 * progress);
+                // A small overlap closes the seams between full-size diamonds.
+                const scaledSize = (DIAMOND_SIZE + 4) * scale;
                 ctx.drawImage(
                     this.transitionSprite,
                     diamond.x - scaledSize / 2,
