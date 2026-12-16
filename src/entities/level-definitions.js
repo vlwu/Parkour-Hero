@@ -55,6 +55,22 @@ export const characterConfig = {
         detectTraps: true
     }
   },
+  Dusk: {
+    name: "Dusk",
+    unlockRequirement: 3,
+    challenge: "Deathless levels",
+    qualifies: stats => stats.lowestDeaths === 0,
+    description: "Single jump. Hold Jump to glide. Dash is 15% shorter.",
+    stats: { maxJumps: 1, glideSpeed: 100, dashDurationMult: 0.85 }
+  },
+  Bolt: {
+    name: "Bolt",
+    unlockRequirement: 5,
+    challenge: "Levels under 30s",
+    qualifies: stats => stats.fastestTime > 0 && stats.fastestTime < 30,
+    description: "Hold {charge} on the ground, then jump up to twice as high. Runs 10% slower.",
+    stats: { chargeDuration: 0.6, runSpeedMult: 0.9 }
+  },
 };
 
 export const levelSections = [

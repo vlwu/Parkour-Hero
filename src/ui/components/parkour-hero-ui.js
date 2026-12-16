@@ -12,7 +12,6 @@ import './level-complete-modal.js';
 import './stats-modal.js';
 import './tutorial-modal.js';
 import './enemy-catalogue-modal.js';
-import './character-unlock-modal.js';
 import './shop-modal.js';
 import './bitmap-text.js';
 
@@ -122,7 +121,6 @@ export class ParkourHeroUI extends LitElement {
     fontRenderer: { type: Object },
     levelCompleteStats: { type: Object, state: true },
     previewMode: { type: Boolean },
-    newlyUnlockedCharacterId: { type: String, state: true },
   };
 
   constructor() {
@@ -140,7 +138,6 @@ export class ParkourHeroUI extends LitElement {
     this.fontRenderer = null;
     this.levelCompleteStats = null;
     this.previewMode = false;
-    this.newlyUnlockedCharacterId = null;
 
     if (window.location.hash === '#levels') {
       this.activeModal = 'levels';
@@ -160,7 +157,6 @@ export class ParkourHeroUI extends LitElement {
     eventBus.subscribe('gameStateUpdated', this._handleGameStateUpdate);
     eventBus.subscribe('assetsLoaded', (assets) => this.assets = assets);
     eventBus.subscribe('levelComplete', (stats) => this.levelCompleteStats = stats);
-    eventBus.subscribe('characterUnlocked', (charId) => this.newlyUnlockedCharacterId = charId);
     
     if (this.previewMode) {
         this.gameHasStarted = true;
@@ -180,7 +176,6 @@ export class ParkourHeroUI extends LitElement {
     eventBus.unsubscribe('gameStateUpdated', this._handleGameStateUpdate);
     eventBus.unsubscribe('assetsLoaded', (assets) => this.assets = assets);
     eventBus.unsubscribe('levelComplete', (stats) => this.levelCompleteStats = stats);
-    eventBus.unsubscribe('characterUnlocked', (charId) => this.newlyUnlockedCharacterId = charId);
   }
 
   _handleGameStateUpdate = (gameState) => {
@@ -191,7 +186,6 @@ export class ParkourHeroUI extends LitElement {
   _handleLevelLoad = ({ gameState }) => {
       this.gameState = gameState;
       this.levelCompleteStats = null;
-      this.newlyUnlockedCharacterId = null;
       if (!this.gameHasStarted) {
           this.gameHasStarted = true;
       }
@@ -235,7 +229,6 @@ export class ParkourHeroUI extends LitElement {
 
   _handleEscapePress = () => {
     if (this.levelCompleteStats) return;
-    if (this.newlyUnlockedCharacterId) return;
     if (this.activeModal) { this._closeModal(); }
     else if (this.gameHasStarted) { this.activeModal = 'pause'; eventBus.publish('menuOpened'); }
   };
@@ -285,10 +278,6 @@ export class ParkourHeroUI extends LitElement {
       eventBus.publish('allMenusClosed');
   }
   
-  _closeUnlockModal = () => {
-      this.newlyUnlockedCharacterId = null;
-  }
-
   _openModalFromMenu = (e) => {
       let modalName = typeof e === 'string' ? e : e.detail.modal;
       eventBus.publish('playSound', { key: 'button_click', volume: 0.8, channel: 'UI' });
@@ -304,7 +293,6 @@ export class ParkourHeroUI extends LitElement {
   
   _handleExitToMenu = () => {
     this.levelCompleteStats = null;
-    this.newlyUnlockedCharacterId = null;
     this.gameHasStarted = false;
     this.activeModal = 'main-menu';
     eventBus.publish('exitToMenu');
@@ -346,8 +334,7 @@ export class ParkourHeroUI extends LitElement {
 
   _handleLevelAction(action) {
       this.levelCompleteStats = null;
-      this.newlyUnlockedCharacterId = null;
-      
+
       if (action === 'restart') { eventBus.publish('requestLevelRestart'); }
       else if (action === 'next') { eventBus.publish('requestNextLevel'); }
       else if (action === 'previous') { eventBus.publish('requestPreviousLevel'); }
@@ -361,24 +348,12 @@ export class ParkourHeroUI extends LitElement {
             .hasNextLevel=${this.levelCompleteStats.hasNextLevel}
             .hasPreviousLevel=${this.levelCompleteStats.hasPreviousLevel}
             .fontRenderer=${this.fontRenderer}
-            .unlockedCharacterId=${this.newlyUnlockedCharacterId}
             .assets=${this.assets}
             @next-level=${() => this._handleLevelAction('next')}
             @restart-level=${() => this._handleLevelAction('restart')}
             @previous-level=${() => this._handleLevelAction('previous')}
             @exit-to-menu=${this._handleExitToMenu}
             ></level-complete-modal>
-        `;
-    }
-
-    if (this.newlyUnlockedCharacterId) {
-         return html`
-            <character-unlock-modal
-                .characterId=${this.newlyUnlockedCharacterId}
-                .assets=${this.assets}
-                .fontRenderer=${this.fontRenderer}
-                @close-modal=${this._closeUnlockModal}
-            ></character-unlock-modal>
         `;
     }
 
@@ -487,6 +462,7 @@ export class ParkourHeroUI extends LitElement {
       case 'character':
         return html`
           <character-menu
+            .keybinds=${this.keybinds}
             .gameState=${this.gameState}
             .assets=${this.assets}
             .fontRenderer=${this.fontRenderer}

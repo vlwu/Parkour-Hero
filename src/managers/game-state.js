@@ -48,7 +48,6 @@ export class GameState {
             this.selectedCharacter = initialState.selectedCharacter;
             this.levelStats = initialState.levelStats;
             this.tutorialShown = initialState.tutorialShown;
-            this.newlyUnlockedCharacter = initialState.newlyUnlockedCharacter;
             this.fruitCoins = initialState.fruitCoins || 0;
             this.unlockedCosmetics = initialState.unlockedCosmetics || ['default_dash', 'default_death', 'default_aura', 'default_mutator'];
             this.equippedCosmetics = initialState.equippedCosmetics || { dash: 'default_dash', death: 'default_death', aura: 'default_aura', mutator: 'default_mutator' };
@@ -65,7 +64,6 @@ export class GameState {
             this.selectedCharacter = 'PinkMan';
             this.levelStats = {};
             this.tutorialShown = false;
-            this.newlyUnlockedCharacter = null;
             this.currentSection = 0;
             this.currentLevelIndex = 0;
             this.fruitCoins = 0;
@@ -86,7 +84,6 @@ export class GameState {
         instance.fruitCoins = savedState.fruitCoins;
         instance.unlockedCosmetics = savedState.unlockedCosmetics;
         instance.equippedCosmetics = savedState.equippedCosmetics;
-        instance.newlyUnlockedCharacter = null;
         instance.ensureStatsForAllLevels();
 
         // Calculate total playable levels (excluding DIY)
@@ -152,7 +149,6 @@ export class GameState {
     onLevelComplete(runStats) {
         const newState = this._clone();
         const levelId = `${this.currentSection}-${this.currentLevelIndex}`;
-        newState.newlyUnlockedCharacter = null;
         
         // Add collected fruit from this run to global balance
         newState.fruitCoins += (runStats.fruitsCollected || 0);
@@ -170,12 +166,6 @@ export class GameState {
                 }
             }
 
-            const totalCompleted = newState.levelProgress.completedLevels.length;
-            for (const [charId, config] of Object.entries(characterConfig)) {
-                if (config.unlockRequirement === totalCompleted) {
-                    newState.newlyUnlockedCharacter = charId;
-                }
-            }
         }
 
         const currentStats = newState.levelStats[levelId];
@@ -210,11 +200,24 @@ export class GameState {
         }
     }
 
+    characterProgress(characterId) {
+        const { qualifies } = characterConfig[characterId];
+        if (!qualifies) return this.levelProgress.completedLevels.length;
+        let count = 0;
+        levelSections.forEach((section, s) => {
+            if (section.name === 'DIY') return;
+            section.levels.forEach((_, i) => {
+                const stats = this.levelStats[`${s}-${i}`];
+                if (stats && qualifies(stats)) count++;
+            });
+        });
+        return count;
+    }
+
     isCharacterUnlocked(characterId) {
         const config = characterConfig[characterId];
         if (!config) return false;
-        const completedCount = this.levelProgress.completedLevels.length;
-        return completedCount >= config.unlockRequirement;
+        return this.characterProgress(characterId) >= config.unlockRequirement;
     }
 
     isLevelUnlocked(sectionIndex, levelIndex) {

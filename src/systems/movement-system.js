@@ -9,7 +9,7 @@ import { StateComponent } from '../components/StateComponent.js';
 import { RenderableComponent } from '../components/RenderableComponent.js';
 
 export class MovementSystem {
-    update(dt, { entityManager, gameState }) {
+    update(dt, { entityManager }) {
         const entities = entityManager.query([PlayerControlledComponent, VelocityComponent, CollisionComponent, InputComponent, PositionComponent, StateComponent]);
 
         for (const entityId of entities) {
@@ -27,7 +27,7 @@ export class MovementSystem {
             };
 
             this._applyHorizontalMovement(dt, input, vel, col, ctrl);
-            this._applyVerticalMovement(dt, vel, col, ctrl, state, gameState);
+            this._applyVerticalMovement(dt, vel, col, ctrl, state);
             this._updateSurfaceEffects(dt, pos, vel, col, ctrl, entityId, entityManager);
 
             if (!col.isGrounded) {
@@ -91,7 +91,7 @@ export class MovementSystem {
         }
     }
 
-    _applyVerticalMovement(dt, vel, col, ctrl, state, gameState) {
+    _applyVerticalMovement(dt, vel, col, ctrl, state) {
         if (ctrl.isInMud && vel.vy >= 0) {
             vel.vy = 0;
             return;
@@ -119,7 +119,7 @@ export class MovementSystem {
             vel.vy = Math.min(vel.vy, 30);
         }
 
-        vel.vy = Math.min(vel.vy, PLAYER_CONSTANTS.MAX_FALL_SPEED);
+        vel.vy = Math.min(vel.vy, ctrl.isGliding ? ctrl.glideSpeed : PLAYER_CONSTANTS.MAX_FALL_SPEED);
     }
 
     _updateSurfaceEffects(dt, pos, vel, col, ctrl, entityId, entityManager) {

@@ -8,13 +8,19 @@ export class PlayerControlledComponent {
         dashDuration = PLAYER_CONSTANTS.DASH_DURATION,
         stats = {}
     } = {}) {
-        this.baseSpeed = speed;
-        this.speed = speed * (stats.speedMult || 1.0);
+        this.baseSpeed = speed * (stats.runSpeedMult ?? 1);
+        this.speed = this.baseSpeed * (stats.speedMult || 1.0);
         this.baseJumpForce = jumpForce;
         this.baseDashDuration = dashDuration;
         this.dashSpeed = dashSpeed;
 
         // Apply Character Stats
+        this.glideSpeed = stats.glideSpeed;
+        this.chargeDuration = stats.chargeDuration;
+        this.charge = 0;
+        this.chargeSparkTimer = 0;
+        this.isGliding = false;
+        this.landingTimer = 0;
         this.maxJumps = stats.maxJumps || 2;
         this.jumpForce = this.baseJumpForce * (stats.jumpForceMult || 1.0);
         

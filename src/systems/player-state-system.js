@@ -44,6 +44,11 @@ export class PlayerStateSystem {
     _transitionTo(entityId, newState, entityManager) {
         const ctrl = entityManager.getComponent(entityId, PlayerControlledComponent);
         if (ctrl.currentState) {
+            if (ctrl.chargeDuration && entityManager.getComponent(entityId, StateComponent).currentState === 'fall'
+                && entityManager.getComponent(entityId, CollisionComponent).isGrounded) {
+                const land = PLAYER_CONSTANTS.ANIMATIONS.land;
+                ctrl.landingTimer = land.speed * land.frameCount;
+            }
             ctrl.currentState.exit();
         }
         ctrl.currentState = newState;
@@ -78,7 +83,7 @@ export class PlayerStateSystem {
             }
 
             this._updateTimers(dt, ctrl);
-            this._handleGlobalInputLogic(entityId, entityManager, gameState);
+            this._handleGlobalInputLogic(dt, entityId, entityManager, gameState);
 
 
             if (ctrl.currentState) {
@@ -248,7 +253,7 @@ export class PlayerStateSystem {
         }
     }
 
-    _handleGlobalInputLogic(entityId, entityManager, gameState) {
+    _handleGlobalInputLogic(dt, entityId, entityManager, gameState) {
         const input = entityManager.getComponent(entityId, InputComponent);
         const ctrl = entityManager.getComponent(entityId, PlayerControlledComponent);
         const renderable = entityManager.getComponent(entityId, RenderableComponent);
@@ -256,6 +261,29 @@ export class PlayerStateSystem {
         const col = entityManager.getComponent(entityId, CollisionComponent);
         const pos = entityManager.getComponent(entityId, PositionComponent);
         const state = entityManager.getComponent(entityId, StateComponent);
+
+        if (ctrl.chargeDuration) {
+            const canCharge = input.charge && col.isGrounded && !ctrl.isInMud && !ctrl.inputLocked
+                && !ctrl.isHit && !ctrl.needsRespawn && !input.dashPressedThisFrame
+                && (state.currentState === 'idle' || state.currentState === 'run');
+            const wasFull = ctrl.charge === 1;
+            ctrl.charge = canCharge ? Math.min(1, ctrl.charge + dt / ctrl.chargeDuration) : 0;
+            if (ctrl.charge === 1) {
+                const x = pos.x + col.width / 2;
+                const y = pos.y + col.height / 2;
+                if (!wasFull) {
+                    eventBus.publish('createParticles', { x, y, type: 'lightning_burst_violet' });
+                    ctrl.chargeSparkTimer = 0;
+                }
+                ctrl.chargeSparkTimer -= dt;
+                if (ctrl.chargeSparkTimer <= 0) {
+                    ctrl.chargeSparkTimer = 0.14;
+                    for (const side of [-1, 1]) {
+                        eventBus.publish('createParticles', { x: x + side * 13, y: y + 6, type: 'bolt_charge' });
+                    }
+                }
+            }
+        }
 
         if (state.currentState === 'spawn' || state.currentState === 'despawn' || state.currentState === 'hit' || ctrl.inputLocked || ctrl.needsRespawn) {
             return;
@@ -293,13 +321,22 @@ export class PlayerStateSystem {
         }
 
         if (!ctrl.vLock) {
-            if (input.jump) ctrl.jumpBufferTimer = PLAYER_CONSTANTS.JUMP_BUFFER_TIME;
+            // Holding glide through a landing must not queue another jump.
+            if (ctrl.glideSpeed ? input.jumpPressedThisFrame : input.jump) {
+                ctrl.jumpBufferTimer = PLAYER_CONSTANTS.JUMP_BUFFER_TIME;
+            }
 
             const justPressedJump = input.jumpPressedThisFrame;
 
             if (ctrl.jumpBufferTimer > 0 && (col.isGrounded || ctrl.coyoteTimer > 0) && ctrl.jumpCount === 0) {
-                // First Jump
-                vel.vy = -ctrl.jumpForce;
+                // Jump height scales with the square of launch speed.
+                vel.vy = -ctrl.jumpForce * Math.sqrt(1 + ctrl.charge);
+                if (ctrl.charge > 0) {
+                    eventBus.publish('createParticles', {
+                        x: pos.x + col.width / 2, y: pos.y + col.height - 4, type: 'bolt_launch'
+                    });
+                }
+                ctrl.charge = 0;
                 ctrl.jumpCount = 1;
                 ctrl.jumpBufferTimer = 0;
                 ctrl.coyoteTimer = 0;
@@ -371,6 +408,32 @@ export class PlayerStateSystem {
     _updateAnimation(dt, entityId, entityManager) {
         const renderable = entityManager.getComponent(entityId, RenderableComponent);
         const ctrl = entityManager.getComponent(entityId, PlayerControlledComponent);
+
+        if (ctrl.glideSpeed || ctrl.chargeDuration) {
+            const state = entityManager.getComponent(entityId, StateComponent).currentState;
+            const input = entityManager.getComponent(entityId, InputComponent);
+            ctrl.isGliding = Boolean(ctrl.glideSpeed && state === 'fall' && input.jump && !ctrl.inputLocked
+                && entityManager.getComponent(entityId, VelocityComponent).vy >= 0);
+            const grounded = state === 'idle' || state === 'run';
+            const charge = ctrl.charge > 0 && grounded;
+            if (!grounded || charge) ctrl.landingTimer = 0;
+            let animation = state;
+            if (ctrl.isGliding) animation = 'glide';
+            if (charge) animation = 'charge';
+            if (ctrl.landingTimer > 0) {
+                animation = 'land';
+                ctrl.landingTimer -= dt;
+            }
+            if (animation !== renderable.animationState) {
+                renderable.animationState = animation;
+                renderable.animationFrame = 0;
+                renderable.animationTimer = 0;
+            }
+            if (charge) {
+                renderable.animationFrame = Math.floor(ctrl.charge * (PLAYER_CONSTANTS.ANIMATIONS.charge.frameCount - 1));
+                return;
+            }
+        }
 
         renderable.animationTimer += dt;
         const stateName = renderable.animationState;

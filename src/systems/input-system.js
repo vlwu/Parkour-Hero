@@ -77,6 +77,7 @@ export class InputSystem {
         inputComp.moveLeft = canProcessGameplayInput && this.keys.has(keybinds.moveLeft);
         inputComp.moveRight = canProcessGameplayInput && this.keys.has(keybinds.moveRight);
         inputComp.jump = canProcessGameplayInput && this.keys.has(keybinds.jump);
+        inputComp.charge = canProcessGameplayInput && this.keys.has(keybinds.charge);
         inputComp.dash = canProcessGameplayInput && this.keys.has(keybinds.dash);
 
         inputComp.jumpPressedThisFrame = false;

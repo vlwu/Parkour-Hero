@@ -27,6 +27,7 @@ export class StorageManager {
                 moveRight: 'd',
                 jump: ' ',
                 dash: 'e',
+                charge: 's',
                 quickRespawn: 'r',
             },
             gameplay: {

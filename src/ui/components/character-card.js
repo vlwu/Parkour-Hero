@@ -1,4 +1,5 @@
 import { LitElement, html, css } from 'lit';
+import { formatKeyForDisplay } from '../ui-utils.js';
 import { characterConfig } from '../../entities/level-definitions.js';
 import './bitmap-text.js';
 
@@ -59,6 +60,8 @@ export class CharacterCard extends LitElement {
 
   static properties = {
     characterId: { type: String },
+    keybinds: { type: Object },
+    progress: { type: Number },
     idleSprite: { type: Object },
     isLocked: { type: Boolean },
     isSelected: { type: Boolean },
@@ -138,11 +141,11 @@ export class CharacterCard extends LitElement {
         <div class="char-unlock-container">
           ${this.isLocked 
             ? html`
-                <bitmap-text .fontRenderer=${this.fontRenderer} text="Complete ${config.unlockRequirement} levels" scale="1.5" color="#ccc"></bitmap-text>
-                <bitmap-text .fontRenderer=${this.fontRenderer} text="to unlock" scale="1.5" color="#ccc"></bitmap-text>
+                <bitmap-text .fontRenderer=${this.fontRenderer} text=${config.challenge || "Levels completed"} scale="1.4" color="#ccc"></bitmap-text>
+                <bitmap-text .fontRenderer=${this.fontRenderer} text="${this.progress} / ${config.unlockRequirement}" scale="1.5" color="#ccc"></bitmap-text>
               `
             : html`
-                <div class="description-text">${config.description}</div>
+                <div class="description-text">${config.description.replace('{charge}', formatKeyForDisplay(this.keybinds?.charge ?? 's'))}</div>
             `
           }
         </div>

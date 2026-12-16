@@ -43,6 +43,9 @@ export const PLAYER_CONSTANTS = {
 
 
   ANIMATIONS: {
+    land: { frameCount: 3, speed: 0.04 },
+    glide: { frameCount: 6, speed: 0.1 },
+    charge: { frameCount: 6, speed: 0.12 },
     idle: { frameCount: 11, speed: 0.06 },
     run: { frameCount: 12, speed: 0.06 },
     double_jump: { frameCount: 6, speed: 0.06 },
@@ -262,6 +265,8 @@ export const PARTICLE_CONFIGS = {
     ice: { count: 5, baseSpeed: 100, spriteKey: 'ice_particle', life: 0.7, gravity: 250, size: 8 },
     walk_dust: { count: 2, baseSpeed: 20, spriteKey: 'dust_particle', life: 0.5, gravity: 80, size: 10 },
     enemy_walk_dust: { count: 3, baseSpeed: 25, spriteKey: 'dust_particle', life: 0.6, gravity: 40, size: 10 },
+    bolt_charge: { count: 2, baseSpeed: 65, spriteKey: 'dust_particle', shape: 1, color: [0.3, 1, 1, 1], life: 0.08, gravity: 45, size: 3, fadeOut: false },
+    bolt_launch: { count: 1, baseSpeed: 0, spriteKey: 'spark_burst_yellow', life: 0.38, gravity: 0, size: 76, animation: { frameCount: 12, frameSpeed: 0.04 }, fadeOut: false },
     jump_trail: { count: 2, baseSpeed: 15, spriteKey: 'dust_particle', life: 0.4, gravity: 20, size: 8 },
     fan_push: { count: 4, baseSpeed: 150, spriteKey: 'dust_particle', life: 0.8, gravity: 0, size: 10 },
     enemy_death: { count: 20, baseSpeed: 150, spriteKey: 'dust_particle', life: 0.7, gravity: 150, size: 14 },

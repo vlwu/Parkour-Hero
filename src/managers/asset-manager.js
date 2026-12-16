@@ -130,8 +130,9 @@ class AssetManager {
                 if (!this.assets.characters[charKey]) {
                     this.assets.characters[charKey] = {};
                 }
-                for (const spriteKey in playerSpriteFiles) {
-                    const fullPath = characterPaths[charKey].path + playerSpriteFiles[spriteKey];
+                const { path, extra } = characterPaths[charKey];
+                for (const [spriteKey, file] of Object.entries({ ...playerSpriteFiles, ...extra })) {
+                    const fullPath = path + file;
                     const promise = loadImage(fullPath, `${charKey}-${spriteKey}`)
                         .then(img => ({ type: 'character', charKey, spriteKey, img }));
                     characterPromises.push(promise);

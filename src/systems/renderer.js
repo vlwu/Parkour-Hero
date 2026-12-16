@@ -657,6 +657,7 @@ export class Renderer {
   _getPlayerSpriteData(renderable, charComp) {
     const stateName = renderable.animationState;
     const stateToSpriteMap = {
+      land: 'playerLand', glide: 'playerGlide', charge: 'playerCharge',
       idle: 'playerIdle', run: 'playerRun', jump: 'playerJump',
       double_jump: 'playerDoubleJump', fall: 'playerFall',
       dash: 'playerDash', cling: 'playerCling', spawn: 'playerAppear',

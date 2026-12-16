@@ -32,7 +32,7 @@ export class CharacterMenu extends LitElement {
 
     #character-selection-container {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
       gap: 20px;
       padding: 10px;
       grid-auto-rows: 1fr;
@@ -42,6 +42,7 @@ export class CharacterMenu extends LitElement {
 
   static properties = {
       gameState: { type: Object },
+      keybinds: { type: Object },
       assets: { type: Object },
       fontRenderer: { type: Object },
   };
@@ -84,6 +85,8 @@ export class CharacterMenu extends LitElement {
                     ${map(characterIds, (id) => html`
                         <character-card
                             .characterId=${id}
+                            .keybinds=${this.keybinds}
+                            .progress=${this.gameState.characterProgress(id)}
                             .idleSprite=${this.assets.characters[id]?.playerIdle}
                             .isLocked=${!this.gameState.isCharacterUnlocked(id)}
                             .isSelected=${this.gameState.selectedCharacter === id}

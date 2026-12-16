@@ -10,6 +10,7 @@ export class InputComponent {
         this.moveRight = false;
         this.jump = false;
         this.dash = false;
+        this.charge = false;
 
         // "Just pressed" states for the current frame
         this.jumpPressedThisFrame = false;

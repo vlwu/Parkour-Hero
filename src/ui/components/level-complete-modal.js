@@ -1,3 +1,4 @@
+import { characterConfig } from '../../entities/level-definitions.js';
 import { menuStyles } from './menu-styles.js';
 import { LitElement, html, css } from 'lit';
 import { formatTime } from '../ui-utils.js';
@@ -28,13 +29,17 @@ export class LevelCompleteModal extends LitElement {
       background-color: #211e3b;
     }
 
+    .hero-unlock {
+      display: flex; align-items: center; justify-content: space-evenly;
+      flex-wrap: wrap; padding: 6px; margin-bottom: 12px;
+      background: #211e3b; border: 2px solid #ffbd69;
+    }
     .equip-btn {
         background-color: #207565;
         border: 2px solid #278978;
         color: white;
         padding: 5px 15px;
         cursor: pointer;
-        margin-top: 10px;
         font-family: inherit;
         font-weight: bold;
     }
@@ -53,28 +58,23 @@ export class LevelCompleteModal extends LitElement {
     hasNextLevel: { type: Boolean },
     hasPreviousLevel: { type: Boolean },
     fontRenderer: { type: Object },
-    unlockedCharacterId: { type: String },
-    isEquipped: { type: Boolean, state: true },
+    equippedId: { state: true },
     assets: { type: Object }
   };
 
   constructor() {
     super();
-    this.isEquipped = false;
+    this.equippedId = null;
   }
 
   _dispatch(eventName) {
     this.dispatchEvent(new CustomEvent(eventName));
   }
 
-  _handleEquip() {
-      if (this.isEquipped) return;
-      
-      eventBus.publish('playSound', { key: 'button_click', volume: 0.8, channel: 'UI' });
-      if (this.unlockedCharacterId) {
-          eventBus.publish('characterUpdated', this.unlockedCharacterId);
-          this.isEquipped = true;
-      }
+  _handleEquip(id) {
+    eventBus.publish('playSound', { key: 'button_click', volume: 0.8, channel: 'UI' });
+    eventBus.publish('characterUpdated', id);
+    this.equippedId = id;
   }
 
   render() {
@@ -103,17 +103,15 @@ export class LevelCompleteModal extends LitElement {
             <bitmap-text .fontRenderer=${this.fontRenderer} text="Time: ${formatTime(this.stats.time)}" scale="1.8"></bitmap-text>
           </div>
           
-          ${!this.hasNextLevel && this.unlockedCharacterId ? html`
-            <div class="stats-container" style="border: 2px solid #FFD700; background-color: #3a3a3a;">
-                <bitmap-text .fontRenderer=${this.fontRenderer} text="CONGRATULATIONS!" scale="2" color="#FFD700"></bitmap-text>
-                <bitmap-text .fontRenderer=${this.fontRenderer} text="Virtual Guy Unlocked!" scale="1.5" color="#fff"></bitmap-text>
-                ${this.unlockedCharacterId === 'VirtualGuy' ? html`
-                    <button class="equip-btn" ?disabled=${this.isEquipped} @click=${this._handleEquip}>
-                        ${this.isEquipped ? 'Equipped!' : 'Equip Now'}
-                    </button>
-                ` : ''}
+          ${this.stats.unlockedHeroes?.map(id => html`
+            <div class="hero-unlock">
+              <animated-sprite-card bare scaleToFit style="width:48px; height:48px;" .sprite=${this.assets.characters[id].playerIdle} .frameCount=${11} .frameSpeed=${0.08}></animated-sprite-card>
+              <bitmap-text .fontRenderer=${this.fontRenderer} text="${characterConfig[id].name} Unlocked!" scale="1.5" color="#FFD700"></bitmap-text>
+              <button class="equip-btn" ?disabled=${this.equippedId === id} @click=${() => this._handleEquip(id)}>
+                ${this.equippedId === id ? 'Equipped!' : 'Equip'}
+              </button>
             </div>
-          ` : ''}
+          `)}
 
           <div class="button-container">
             <button class="modal-image-button" title="Previous Level" ?disabled=${!this.hasPreviousLevel} @click=${() => this._dispatch('previous-level')}>

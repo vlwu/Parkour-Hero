@@ -1,3 +1,4 @@
+import { characterConfig } from '../entities/level-definitions.js';
 import { eventBus } from '../utils/event-bus.js';
 import { PlayerControlledComponent } from '../components/PlayerControlledComponent.js';
 import { RenderableComponent } from '../components/RenderableComponent.js';
@@ -47,11 +48,11 @@ export class GameFlowSystem {
                 eventBus.publish('gameStateUpdated', newGameState);
                 eventBus.publish('pauseGame'); 
 
-                if (newGameState.newlyUnlockedCharacter) {
-                    eventBus.publish('characterUnlocked', newGameState.newlyUnlockedCharacter);
-                }
-
+                const unlockedHeroes = Object.keys(characterConfig).filter(id =>
+                    !gameState.isCharacterUnlocked(id) && newGameState.isCharacterUnlocked(id)
+                );
                 eventBus.publish('levelComplete', {
+                    unlockedHeroes,
                     deaths: runStats.deaths,
                     time: runStats.time,
                     fruitsCollected: runStats.fruitsCollected,

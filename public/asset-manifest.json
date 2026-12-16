@@ -110,6 +110,8 @@
     "skull_ignite": "/assets/Sounds/Skull Ignite.mp3"
   },
   "characters": {
+    "Dusk": { "path": "/assets/MainCharacters/Dusk/", "extra": { "playerGlide": "glide.png" } },
+    "Bolt": { "path": "/assets/MainCharacters/Bolt/", "extra": { "playerCharge": "charge.png", "playerLand": "land.png" } },
     "PinkMan": { "path": "/assets/MainCharacters/PinkMan/" },
     "NinjaFrog": { "path": "/assets/MainCharacters/NinjaFrog/" },
     "MaskDude": { "path": "/assets/MainCharacters/MaskDude/" },
