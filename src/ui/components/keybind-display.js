@@ -6,14 +6,14 @@ import './bitmap-text.js';
 export class KeybindDisplay extends LitElement {
   static styles = css`
     .keybind-display {
-      background-color: #666;
-      border: 1px solid #777;
+      background-color: #584e7d;
+      border: 1px solid #8576aa;
       padding: 10px 15px;
-      border-radius: 6px;
+
       width: 120px;
       cursor: pointer;
       text-align: center;
-      transition: all 0.2s ease;
+
       display: flex;
       justify-content: center;
       align-items: center;
@@ -21,16 +21,16 @@ export class KeybindDisplay extends LitElement {
       box-sizing: border-box;
     }
     .keybind-display:hover {
-      background-color: #777;
+      background-color: #8576aa;
     }
     .keybind-display.active-rebind {
       border-color: #ff9800;
-      background-color: #444;
+      background-color: #211e3b;
       box-shadow: 0 0 5px rgba(255, 152, 0, 0.5);
     }
     .keybind-display.error {
       border-color: #f44336;
-      background-color: #444;
+      background-color: #211e3b;
       box-shadow: 0 0 8px rgba(244, 67, 54, 0.8);
     }
   `;

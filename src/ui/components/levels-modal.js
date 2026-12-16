@@ -1,3 +1,4 @@
+import { menuStyles } from './menu-styles.js';
 import { LitElement, html, css } from 'lit';
 import { map } from 'lit/directives/map.js';
 import { levelSections } from '../../entities/level-definitions.js';
@@ -6,34 +7,10 @@ import { formatTime } from '../ui-utils.js';
 import './bitmap-text.js';
 
 export class LevelsMenu extends LitElement {
-  static styles = css`
-    :host {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    .modal-overlay {
-      position: absolute;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.7);
-      display: flex; justify-content: center; align-items: center;
-      z-index: 200;
-    }
-
+  static styles = [menuStyles, css`
     .modal-content {
-      background-color: #333;
-      border-radius: 12px;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
-      color: #eee;
-      text-align: center;
-      position: relative;
-      width: 90%;
       max-width: 600px;
-      max-height: 80vh;
-
-      display: flex;
-      flex-direction: column;
-
-      padding: 20px;
-      box-sizing: border-box;
+      display: flex; flex-direction: column;
     }
 
     .scrollable-content {
@@ -49,18 +26,8 @@ export class LevelsMenu extends LitElement {
         display: flex;
         justify-content: center;
         align-items: center;
-        border-top: 1px solid #444;
+        border-top: 1px solid #211e3b;
     }
-
-    .close-button {
-      position: absolute; top: 15px; right: 15px; width: 32px; height: 32px;
-      background-image: url('/assets/Menu/Buttons/Close.png');
-      background-size: cover; background-color: transparent;
-      border: none; cursor: pointer;
-      transition: transform 0.2s ease-in-out;
-      z-index: 10;
-    }
-    .close-button:hover { transform: scale(1.1); }
 
     .title-container {
       display: flex;
@@ -72,11 +39,11 @@ export class LevelsMenu extends LitElement {
     #level-selection-container {
       display: flex; flex-direction: column; gap: 20px;
     }
-    
+
     .level-section-menu {
-      background-color: #3a3a3a; border-radius: 8px; padding: 15px; border: 1px solid #4a4a4a;
+      background-color: #211e3b; padding: 15px; border: 1px solid #544975;
     }
-    
+
     /* DIY Section Specific Styling */
     .level-section-menu.diy-section {
         background-color: #1e2a38;
@@ -89,7 +56,7 @@ export class LevelsMenu extends LitElement {
 
     .section-title-container {
       margin: 0 0 15px 0;
-      border-bottom: 2px solid #555;
+      border-bottom: 2px solid #443c68;
       padding-bottom: 10px;
       display: flex;
       justify-content: space-between;
@@ -101,53 +68,27 @@ export class LevelsMenu extends LitElement {
       grid-template-columns: repeat(5, 1fr);
       gap: 15px;
     }
-    
+
     .level-button {
-      background-color: #555; color: #fff; border: 2px solid #777;
-      padding: 15px 10px; border-radius: 8px; cursor: pointer;
-      font-size: 1.2em; font-weight: bold; transition: all 0.2s ease-in-out;
+      background-color: #443c68; color: #fff; border: 2px solid #8576aa;
+      padding: 15px 10px; cursor: pointer;
+      font-size: 1.2em; font-weight: bold;
       display: flex; justify-content: center; align-items: center;
       min-height: 53px; box-sizing: border-box;
       aspect-ratio: 1 / 1;
       width: 100%;
       height: 100%;
+      box-shadow: inset 0 4px #ffffff25, 0 4px #13122d;
     }
-    .level-button:not(:disabled):hover {
-      background-color: #007bff; border-color: #0056b3; transform: translateY(-2px);
-    }
-    
-    /* Level Status Aesthetics */
-    .level-button.completed { 
-        background-color: #555; 
-        border-color: #4CAF50; 
-        box-shadow: 0 0 10px rgba(76, 175, 80, 0.4), inset 0 0 10px rgba(76, 175, 80, 0.2);
-    }
-    .level-button.current { 
-        border-color: #ffc107; 
-        box-shadow: 0 0 12px rgba(255, 193, 7, 0.8), inset 0 0 8px rgba(255, 193, 7, 0.4); 
-    }
-    .level-button.completed.current {
-        border-color: #ffc107;
-        box-shadow: 0 0 12px rgba(255, 193, 7, 0.8), inset 0 0 10px rgba(76, 175, 80, 0.4);
-    }
-    .level-button.locked { 
-        background-color: #444; color: #777; cursor: not-allowed; border-color: #666; 
-        filter: grayscale(100%) brightness(0.6);
-    }
-    .level-button.locked svg { fill: #777; width: 24px; height: 24px; }
-
-    @keyframes pulse-next {
-        0% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.7); }
-        70% { box-shadow: 0 0 0 10px rgba(52, 152, 219, 0); }
-        100% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0); }
-    }
-    .level-button.next-unlocked {
-        border-color: #3498db;
-        animation: pulse-next 2s infinite;
-    }
+    .level-button.completed { background: #246562; border-color: #78e3b0; }
+    .level-button.next-unlocked { background: #514485; border-color: #a495ff; }
+    .level-button.current { background: #953e50; border-color: #ffda69; }
+    .level-button:not(:disabled):hover { border-color: #fff4dd; transform: translateY(-3px); }
+    .level-button.locked { background: #292642; border-color: #443e65; cursor: not-allowed; box-shadow: none; }
+    .level-button.locked svg { fill: #8880aa; width: 24px; height: 24px; }
 
     .level-button.add-level {
-        background-color: #444;
+        background-color: #211e3b;
         border-style: dashed;
         font-size: 2em;
         box-shadow: none;
@@ -155,18 +96,17 @@ export class LevelsMenu extends LitElement {
         filter: none;
     }
     .level-button.add-level:hover {
-        background-color: #555;
+        background-color: #443c68;
         border-color: #888;
     }
 
     .footer-button {
-      background-color: #007bff; color: #fff; border: 2px solid #0056b3;
-      padding: 10px 20px; border-radius: 8px; cursor: pointer;
+      background-color: #6050ae; color: #fff; border: 2px solid #7763c8;
+      padding: 10px 20px; cursor: pointer;
       display: flex; justify-content: center; align-items: center;
-      transition: all 0.2s ease-in-out;
     }
     .footer-button:hover {
-      background-color: #0056b3;
+      background-color: #7763c8;
     }
 
     .level-button-container {
@@ -177,7 +117,7 @@ export class LevelsMenu extends LitElement {
     .level-button-container:hover {
       z-index: 20;
     }
-    
+
     .menu-button {
       position: absolute;
       top: 4px;
@@ -186,7 +126,7 @@ export class LevelsMenu extends LitElement {
       height: 24px;
       background: rgba(0,0,0,0.5);
       border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 50%;
+
       color: white;
       cursor: pointer;
       display: flex;
@@ -200,14 +140,14 @@ export class LevelsMenu extends LitElement {
     .menu-button:hover {
       background: rgba(0,0,0,0.8);
     }
-    
+
     .context-menu {
       position: absolute;
       top: 32px;
       right: 2px;
-      background-color: #444;
-      border: 1px solid #555;
-      border-radius: 6px;
+      background-color: #211e3b;
+      border: 1px solid #443c68;
+
       box-shadow: 0 4px 8px rgba(0,0,0,0.3);
       z-index: 10;
       width: 100px;
@@ -223,7 +163,7 @@ export class LevelsMenu extends LitElement {
       cursor: pointer;
     }
     .context-menu button:hover {
-      background-color: #555;
+      background-color: #443c68;
     }
 
     /* Tooltip styles */
@@ -235,14 +175,14 @@ export class LevelsMenu extends LitElement {
       background-color: rgba(0, 0, 0, 0.95);
       color: #fff;
       padding: 10px;
-      border-radius: 6px;
+
       font-size: 14px;
       white-space: nowrap;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.2s, transform 0.2s;
+
       z-index: 100;
-      border: 1px solid #4CAF50;
+      border: 1px solid #207565;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -260,7 +200,7 @@ export class LevelsMenu extends LitElement {
       transform: translateX(-50%);
       border-width: 6px;
       border-style: solid;
-      border-color: #4CAF50 transparent transparent transparent;
+      border-color: #207565 transparent transparent transparent;
     }
 
     /* Prevent Tooltip Clipping for Edge Columns */
@@ -298,11 +238,7 @@ export class LevelsMenu extends LitElement {
     .stat-label { color: #aaa; }
     .stat-value { color: #fff; font-weight: bold; text-align: right; }
 
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #2a2a2a; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #777; }
-  `;
+  `];
 
   static properties = {
     gameState: { type: Object },
@@ -372,8 +308,8 @@ export class LevelsMenu extends LitElement {
   _getLevelContent(sectionName, levelIndex, isUnlocked) {
     if (!isUnlocked) {
       return html`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM9 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9z"></path>
+        <svg viewBox="0 0 12 12" role="img" aria-label="Locked">
+          <path fill-rule="evenodd" d="M4 0h4v1h1v1h1v3h1v7H1V5h1V2h1V1h1z M4 2v3h4V2z M5 7v3h2V7z"/>
         </svg>
       `;
     }
@@ -431,7 +367,7 @@ export class LevelsMenu extends LitElement {
     return html`
       <div class="modal-overlay" @click=${this._dispatchClose}>
         <div class="modal-content" @click=${e => e.stopPropagation()}>
-          <button class="close-button" @click=${this._dispatchClose}></button>
+          <button class="close-button" aria-label="Close" @click=${this._dispatchClose}></button>
 
           <div class="title-container">
             <bitmap-text .fontRenderer=${this.fontRenderer} text="Levels Menu" scale="3" outlineColor="black" outlineWidth="2"></bitmap-text>

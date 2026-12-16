@@ -74,14 +74,8 @@ export class UISystem {
             if (!sprite) continue;
 
             const isHovered = this.hoveredButton?.id === button.id;
-            const scale = isHovered ? 1.1 : 1.0;
-            const width = button.width * scale;
-            const height = button.height * scale;
-            const x = button.x - (width - button.width) / 2;
-            const y = button.y - (height - button.height) / 2;
-            
-            ctx.globalAlpha = isHovered ? 1.0 : 0.8;
-            ctx.drawImage(sprite, x, y, width, height);
+            ctx.globalAlpha = isHovered ? 1.0 : 0.85;
+            ctx.drawImage(sprite, button.x - (isHovered ? 4 : 0), button.y, button.width, button.height);
         }
         ctx.restore();
     }

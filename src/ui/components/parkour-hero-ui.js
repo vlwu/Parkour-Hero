@@ -21,72 +21,92 @@ export class ParkourHeroUI extends LitElement {
     .main-menu-overlay {
       position: absolute;
       inset: 0;
-      background-image: url('/assets/Background/Main Menu.png');
-      background-size: cover; background-position: center; z-index: 500;
-      display: flex; justify-content: center; align-items: center;
+      z-index: 500;
+      background: #29254b url('/assets/Background/Main Menu.png') center / cover;
+      display: grid;
+      place-items: center;
+    }
+    .main-menu-container {
+      zoom: var(--menu-scale);
+      display: flex;
       flex-direction: column;
-    }
-    .main-menu-container { display: flex; flex-direction: column; align-items: center; gap: 40px; }
-
-    .main-menu-buttons { display: flex; flex-direction: column; gap: 20px; width: 250px; }
-    .main-menu-buttons button {
-      background-color: #007bff; border: 3px solid #0056b3;
-      padding: 15px 25px; border-radius: 12px; cursor: pointer;
-      transition: all 0.2s ease-in-out;
-      box-shadow: 0 6px #004a99;
-      display: flex;
-      justify-content: center;
       align-items: center;
+      height: 720px;
     }
-    .main-menu-buttons button:hover { background-color: #0056b3; transform: translateY(-2px); box-shadow: 0 8px #004a99; }
-    .main-menu-buttons button:active { transform: translateY(2px); box-shadow: 0 2px #004a99; }
-
-    .main-menu-icon-buttons {
+    h1 {
+      margin: 70px 0 60px;
+      text-align: center;
+      line-height: 0;
+      filter: drop-shadow(0 8px #19162f);
+    }
+    .hero {
       display: flex;
-      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      gap: 34px;
+      filter: drop-shadow(0 5px #ba4154);
     }
-    .icon-button {
-      background: transparent;
-      border: none;
-      padding: 0;
+    .hero::before, .hero::after {
+      content: "";
+      width: 52px;
+      height: 10px;
+      background: #ffdb69;
+      box-shadow: 0 0 0 5px #201b3c, 8px -24px #ffdb69, 8px -24px 0 5px #201b3c,
+                  16px 24px #ff9b4b, 16px 24px 0 5px #201b3c;
+    }
+    .hero::after { transform: scaleX(-1); }
+    button {
       cursor: pointer;
-      width: 64px;
-      height: 64px;
-      transition: transform 0.2s ease-in-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      line-height: 0;
     }
-    .icon-button:hover {
-      transform: scale(1.1);
+    button:focus-visible { outline: 4px solid #fff; outline-offset: 5px; }
+    .start {
+      gap: 18px;
+      padding: 20px 32px;
+      background: #ffce54;
+      border: 6px solid #211a39;
+      box-shadow: inset 0 6px #fff1a5, inset 0 -6px #f89942, 0 7px #b54543, 0 13px #211a39;
     }
-    .icon-button img {
-      width: 100%;
-      height: 100%;
+    .start::before {
+      content: "";
+      width: 20px;
+      height: 28px;
+      background: #211a39;
+      clip-path: polygon(0 0, 25% 0, 25% 14%, 50% 14%, 50% 28%, 75% 28%, 75% 42%, 100% 42%, 100% 58%, 75% 58%, 75% 72%, 50% 72%, 50% 86%, 25% 86%, 25% 100%, 0 100%);
     }
-
+    .start:hover { background: #ffe584; transform: translateY(-3px); }
+    .start:active { transform: translateY(7px); box-shadow: inset 0 5px #f89942, 0 6px #211a39; }
+    nav {
+      display: flex;
+      margin: auto 0 54px;
+      padding: 10px;
+      background: #211d3d;
+      border: 4px solid #100f27;
+      box-shadow: inset 0 4px #625680, 0 6px #100f27;
+    }
+    nav button {
+      flex-direction: column;
+      gap: 10px;
+      width: 136px;
+      padding: 12px 0;
+      background: transparent;
+    }
+    nav button + button { border-left: 2px solid #494367; }
+    nav img { width: 40px; height: 42px; image-rendering: pixelated; }
+    nav button:is(:hover, :focus-visible) { background: #51466f; box-shadow: inset 0 -4px #ffce54; }
+    nav button:is(:hover, :focus-visible) img { transform: translateY(-4px); }
+    nav button:active img { transform: translateY(2px); }
     .loading-container {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        text-shadow: 2px 2px 4px #000000;
-    }
-    .loading-text {
-        font-size: 4em;
-        font-family: 'Arial', sans-serif;
-        font-weight: bold;
-        margin-bottom: 20px;
-    }
-    .loading-spinner {
-        border: 8px solid rgba(255, 255, 255, 0.3);
-        border-radius: 50%;
-        border-top: 8px solid #fff;
-        width: 60px;
-        height: 60px;
-        animation: spin 1s linear infinite;
-    }
-    @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
+      color: #ffe695;
+      font: bold 24px monospace;
+      letter-spacing: 4px;
+      background: #211d3d;
+      padding: 18px 24px;
+      border-bottom: 5px solid #ff9954;
     }
   `;
 
@@ -380,10 +400,7 @@ export class ParkourHeroUI extends LitElement {
 
   renderLoadingScreen() {
       return html`
-        <div class="loading-container">
-            <div class="loading-text">LOADING...</div>
-            <div class="loading-spinner"></div>
-        </div>
+        <div role="status" class="loading-container">LOADING...</div>
       `;
   }
 
@@ -402,25 +419,39 @@ export class ParkourHeroUI extends LitElement {
 
     return html`
       <div class="main-menu-container">
-        <bitmap-text .fontRenderer=${this.fontRenderer} text="Parkour Hero" scale="5" outlineColor="black" outlineWidth="3"></bitmap-text>
-        <div class="main-menu-buttons">
-          <button @click=${() => { eventBus.publish('playSound', { key: 'button_click', volume: 0.8, channel: 'UI' }); eventBus.publish('requestStartGame'); }}>
-            <bitmap-text .fontRenderer=${this.fontRenderer} text="${startButtonText}" scale="2.2" outlineColor="black" outlineWidth="1"></bitmap-text>
-          </button>
-        </div>
-        <div class="main-menu-icon-buttons">
+        <h1 aria-label="Parkour Hero">
+          <bitmap-text .fontRenderer=${this.fontRenderer} text="Parkour" scale="10" color="#fff7df" outlineColor="#201b3c" outlineWidth="7"></bitmap-text>
+          <div class="hero">
+            <bitmap-text .fontRenderer=${this.fontRenderer} text="Hero" scale="12" color="#ffda69" outlineColor="#201b3c" outlineWidth="7"></bitmap-text>
+          </div>
+        </h1>
+        <button class="start" aria-label=${startButtonText} @click=${() => { eventBus.publish('playSound', { key: 'button_click', volume: 0.8, channel: 'UI' }); eventBus.publish('requestStartGame'); }}>
+          <bitmap-text .fontRenderer=${this.fontRenderer} text=${startButtonText} scale="3" color="#211a39"></bitmap-text>
+        </button>
+        <nav aria-label="Main menu">
           ${map(iconButtons, (btn) => html`
-            <button class="icon-button" title=${btn.title} @click=${() => this._openModalFromMenu(btn.id)}>
+            <button aria-label=${btn.title} title=${btn.title} @click=${() => this._openModalFromMenu(btn.id)}>
               <img src="/assets/Menu/Buttons/${btn.icon}.png" alt=${btn.title}>
+              <bitmap-text .fontRenderer=${this.fontRenderer} text=${btn.icon} scale="1.5" color="#fff4da"></bitmap-text>
             </button>
           `)}
-        </div>
+        </nav>
       </div>
     `;
   }
 
   renderActiveModal() {
     switch (this.activeModal) {
+      case 'tutorial':
+        return html`
+          <tutorial-modal
+            .keybinds=${this.keybinds}
+            .assets=${this.assets}
+            .fontRenderer=${this.fontRenderer}
+            @keybind-changed=${this._handleKeybindChange}
+            @close-modal=${this._closeModal}
+          ></tutorial-modal>
+        `;
       case 'settings':
         return html`
           <settings-menu

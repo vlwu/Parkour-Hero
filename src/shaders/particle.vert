@@ -26,7 +26,7 @@ void main() {
     vec2 pos = a_quad_vertex * a_particle_size + a_particle_position;
 
     // Apply the camera's projection matrix
-    gl_Position = u_projection * vec4(pos, 0.0, 1.0);
+    gl_Position = u_projection * vec4(floor(pos + 0.5), 0.0, 1.0);
 
     // Calculate the texture coordinate for the specific animation frame
     v_texCoord = a_tex_coord * a_tex_info.zw + a_tex_info.xy;

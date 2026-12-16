@@ -9,10 +9,6 @@ import { StateComponent } from '../components/StateComponent.js';
 import { RenderableComponent } from '../components/RenderableComponent.js';
 
 export class MovementSystem {
-    constructor() {
-        this._deltaVector = { dx: 0, dy: 0 };
-    }
-
     update(dt, { entityManager, gameState }) {
         const entities = entityManager.query([PlayerControlledComponent, VelocityComponent, CollisionComponent, InputComponent, PositionComponent, StateComponent]);
 
@@ -30,16 +26,9 @@ export class MovementSystem {
                 continue;
             };
 
-            if (ctrl) {
-                ctrl.previousGroundEntity = col.groundEntity;
-            }
-
             this._applyHorizontalMovement(dt, input, vel, col, ctrl);
             this._applyVerticalMovement(dt, vel, col, ctrl, state, gameState);
-            this._applyStickyPlatformMovement(pos, col);
             this._updateSurfaceEffects(dt, pos, vel, col, ctrl, entityId, entityManager);
-
-            col.groundEntity = null;
 
             if (!col.isGrounded) {
                 if (vel.vy > 0) {
@@ -60,7 +49,7 @@ export class MovementSystem {
         const applyInput = !ctrl.hLock;
         ctrl.hLock = false;
 
-        const GROUND_FRICTION = 1000;
+        const AIR_FRICTION = 1000;
         
         // Virtual Guy Immunity check
         const effectiveGroundType = ctrl.ignoreSurfaceEffects ? 'normal' : col.groundType;
@@ -88,12 +77,14 @@ export class MovementSystem {
                 vel.vx = -moveSpeed;
             } else if (applyInput && input.moveRight) {
                 vel.vx = moveSpeed;
+            } else if (col.isGrounded) {
+                vel.vx = 0;
             } else {
                 if (vel.vx > 0) {
-                    vel.vx -= GROUND_FRICTION * dt;
+                    vel.vx -= AIR_FRICTION * dt;
                     if (vel.vx < 0) vel.vx = 0;
                 } else if (vel.vx < 0) {
-                    vel.vx += GROUND_FRICTION * dt;
+                    vel.vx += AIR_FRICTION * dt;
                     if (vel.vx > 0) vel.vx = 0;
                 }
             }
@@ -129,21 +120,6 @@ export class MovementSystem {
         }
 
         vel.vy = Math.min(vel.vy, PLAYER_CONSTANTS.MAX_FALL_SPEED);
-    }
-
-    _applyStickyPlatformMovement(pos, col) {
-        if (col.isGrounded && col.groundEntity && typeof col.groundEntity.getMovementDelta === 'function') {
-            col.groundEntity.getMovementDelta(this._deltaVector);
-            pos.x += this._deltaVector.dx;
-            pos.y += this._deltaVector.dy;
-            if (this._deltaVector.dy < 0) { 
-                const platformTop = col.groundEntity.hitbox.y;
-                const playerBottom = pos.y + col.height;
-                if (playerBottom > platformTop) {
-                    pos.y = platformTop - col.height;
-                }
-            }
-        }
     }
 
     _updateSurfaceEffects(dt, pos, vel, col, ctrl, entityId, entityManager) {

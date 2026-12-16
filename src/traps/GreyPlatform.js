@@ -2,7 +2,7 @@ import { Trap } from './templates/Trap.js';
 
 export class GreyPlatform extends Trap {
     constructor(x, y, config) {
-        super(x, y, { ...config, width: 32, height: 10 });
+        super(x, y, { ...config, width: 32, height: 8 });
 
         this.type = 'grey_platform';
         this.solid = true;
@@ -38,9 +38,10 @@ export class GreyPlatform extends Trap {
 
     get hitbox() {
         this._hitbox.x = this.platformX - this.width / 2;
-        this._hitbox.y = this.platformY;
+        // The deck begins two rows below the top of the 32x8 sprite.
+        this._hitbox.y = this.platformY - this.height / 2 + 2;
         this._hitbox.width = this.width;
-        this._hitbox.height = this.height;
+        this._hitbox.height = this.height - 2;
         return this._hitbox;
     }
 

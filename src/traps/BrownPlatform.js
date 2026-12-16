@@ -2,18 +2,18 @@ import { Trap } from './templates/Trap.js';
 
 export class BrownPlatform extends Trap {
     constructor(x, y, config) {
-        super(x, y, { ...config, width: 32, height: 10 });
+        super(x, y, { ...config, width: 32, height: 8 });
 
         this.type = 'brown_platform';
         this.solid = true;
         this.oneway = true;
         this.isDynamic = true;
 
-        this.anchorX = x;
+        this.anchorX = Math.round(x);
         this.anchorY = y;
-        this.platformX = x;
+        this.platformX = this.anchorX;
         this.platformY = y;
-        this.prevX = x;
+        this.prevX = this.anchorX;
         this.prevY = y;
 
         this.distance = config.distance || 100;
@@ -34,9 +34,10 @@ export class BrownPlatform extends Trap {
 
     get hitbox() {
         this._hitbox.x = this.platformX - this.width / 2;
-        this._hitbox.y = this.platformY;
+        // The deck begins two rows below the top of the 32x8 sprite.
+        this._hitbox.y = this.platformY - this.height / 2 + 2;
         this._hitbox.width = this.width;
-        this._hitbox.height = this.height;
+        this._hitbox.height = this.height - 2;
         return this._hitbox;
     }
 
@@ -60,7 +61,8 @@ export class BrownPlatform extends Trap {
             this.timer += dt;
             const progress = Math.sin((this.timer / this.period) * 2 * Math.PI);
             const offset = (progress * this.distance) / 2;
-            this.platformX = this.anchorX + offset;
+            // Sample the absolute path so a rider keeps the same pixel offset at every speed.
+            this.platformX = this.anchorX + Math.round(offset);
 
             this.animation.frameTimer += dt;
             if (this.animation.frameTimer >= this.animation.frameSpeed) {

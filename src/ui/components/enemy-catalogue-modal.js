@@ -1,3 +1,4 @@
+import { menuStyles } from './menu-styles.js';
 import { LitElement, html, css } from 'lit';
 import { map } from 'lit/directives/map.js';
 import { eventBus } from '../../utils/event-bus.js';
@@ -29,33 +30,11 @@ const ENEMY_DESCRIPTIONS = {
 };
 
 export class EnemyCatalogueModal extends LitElement {
-  static styles = css`
-    :host {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    .modal-overlay {
-      position: absolute;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.7);
-      display: flex; justify-content: center; align-items: center;
-      z-index: 250;
-    }
+  static styles = [menuStyles, css`
     .modal-content {
-      background-color: #333; padding: 30px; border-radius: 12px;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5); color: #eee;
-      text-align: center; position: relative; width: 90%;
-      max-width: 900px; max-height: 85vh; overflow-y: auto;
+      max-width: 900px;
       display: flex; flex-direction: column;
     }
-    .close-button {
-      position: absolute; top: 15px; right: 15px; width: 32px; height: 32px;
-      background-image: url('/assets/Menu/Buttons/Close.png');
-      background-size: cover; background-color: transparent;
-      border: none; cursor: pointer;
-      transition: transform 0.2s ease-in-out;
-      z-index: 10;
-    }
-    .close-button:hover { transform: scale(1.1); }
 
     .title-container {
       display: flex;
@@ -73,7 +52,7 @@ export class EnemyCatalogueModal extends LitElement {
 
     .enemy-title {
       margin-bottom: 8px;
-      border-bottom: 1px solid #666;
+      border-bottom: 1px solid #584e7d;
       width: 100%;
       padding-bottom: 5px;
     }
@@ -85,11 +64,7 @@ export class EnemyCatalogueModal extends LitElement {
       text-align: center;
     }
 
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #2a2a2a; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #777; }
-  `;
+  `];
 
   static properties = {
     fontRenderer: { type: Object },
@@ -134,7 +109,7 @@ export class EnemyCatalogueModal extends LitElement {
     return html`
       <div class="modal-overlay" @click=${this._dispatchClose}>
         <div class="modal-content" @click=${e => e.stopPropagation()}>
-          <button class="close-button" @click=${this._dispatchClose}></button>
+          <button class="close-button" aria-label="Close" @click=${this._dispatchClose}></button>
           <div class="title-container">
             <bitmap-text .fontRenderer=${this.fontRenderer} text="Enemy Catalogue" scale="3" outlineColor="black" outlineWidth="2"></bitmap-text>
           </div>

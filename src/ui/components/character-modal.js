@@ -1,3 +1,4 @@
+import { menuStyles } from './menu-styles.js';
 import { LitElement, html, css } from 'lit';
 import { map } from 'lit/directives/map.js';
 import { characterConfig } from '../../entities/level-definitions.js';
@@ -6,31 +7,10 @@ import './character-card.js';
 import './bitmap-text.js';
 
 export class CharacterMenu extends LitElement {
-  static styles = css`
-    .modal-overlay {
-      position: absolute;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.7);
-      display: flex; justify-content: center; align-items: center;
-      z-index: 200;
-    }
+  static styles = [menuStyles, css`
     .modal-content {
-      background-color: #333; padding: 30px; border-radius: 12px;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5); color: #eee;
-      text-align: center; position: relative; width: 90%;
-
       max-width: 800px;
-      max-height: 80vh; overflow-y: auto;
-      box-sizing: border-box;
     }
-    .close-button {
-      position: absolute; top: 15px; right: 15px; width: 32px; height: 32px;
-      background-image: url('/assets/Menu/Buttons/Close.png');
-      background-size: cover; background-color: transparent;
-      border: none; cursor: pointer;
-      transition: transform 0.2s ease-in-out;
-    }
-    .close-button:hover { transform: scale(1.1); }
     .title-container, .subtitle-container {
         display: flex;
         justify-content: center;
@@ -41,13 +21,13 @@ export class CharacterMenu extends LitElement {
     }
     .shop-button {
       background-color: #f39c12; color: #fff; border: 2px solid #e67e22;
-      padding: 10px 20px; border-radius: 8px; cursor: pointer;
+      padding: 10px 20px; cursor: pointer;
       display: flex; justify-content: center; align-items: center;
-      transition: all 0.2s ease-in-out;
+
       margin: 0 auto 20px auto;
     }
     .shop-button:hover {
-      background-color: #e67e22; transform: scale(1.05);
+      background-color: #e67e22; transform: translateY(-2px);
     }
 
     #character-selection-container {
@@ -58,11 +38,7 @@ export class CharacterMenu extends LitElement {
       grid-auto-rows: 1fr;
     }
 
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #2a2a2a; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #777; }
-  `;
+  `];
 
   static properties = {
       gameState: { type: Object },
@@ -90,7 +66,7 @@ export class CharacterMenu extends LitElement {
     return html`
         <div class="modal-overlay" @click=${this._dispatchClose}>
             <div class="modal-content" @click=${e => e.stopPropagation()}>
-                <button class="close-button" @click=${this._dispatchClose}></button>
+                <button class="close-button" aria-label="Close" @click=${this._dispatchClose}></button>
                 <div class="title-container">
                     <bitmap-text .fontRenderer=${this.fontRenderer} text="Character Selection" scale="3" outlineColor="black" outlineWidth="2"></bitmap-text>
                 </div>

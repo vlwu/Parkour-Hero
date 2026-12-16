@@ -6,7 +6,6 @@ import backgroundFragmentShader from '../shaders/background.frag?raw';
 
 import { PLAYER_CONSTANTS, GRID_CONSTANTS, EVENTS } from '../utils/constants.js';
 import { PositionComponent } from '../components/PositionComponent.js';
-import { PreviousPositionComponent } from '../components/PreviousPositionComponent.js';
 import { RenderableComponent } from '../components/RenderableComponent.js';
 import { CharacterComponent } from '../components/CharacterComponent.js';
 import { ENEMY_DEFINITIONS } from '../entities/enemy-definitions.js';
@@ -35,7 +34,6 @@ export class Renderer {
     this.assets = assets;
     this.previewMode = false;
     this.backgroundOffset = { x: 0, y: 0 };
-    this.prevBackgroundOffset = { x: 0, y: 0 };
     this.currentLevel = null;
     this.atlas = null;
     this.ghostTrails = [];
@@ -185,7 +183,6 @@ export class Renderer {
   preRenderLevel(level, entityManager) {
     this.currentLevel = level;
     this.backgroundOffset = { x: 0, y: 0 };
-    this.prevBackgroundOffset = { x: 0, y: 0 };
     const gl = this.gl;
     this.staticBatches.clear();
     this.staticOverlayBatches.clear();
@@ -317,8 +314,6 @@ export class Renderer {
 
   update(dt) {
       if (this.currentLevel) {
-          this.prevBackgroundOffset.x = this.backgroundOffset.x;
-          this.prevBackgroundOffset.y = this.backgroundOffset.y;
           this.backgroundOffset.x += this.currentLevel.backgroundScroll.x * dt;
           this.backgroundOffset.y += this.currentLevel.backgroundScroll.y * dt;
       }
@@ -333,16 +328,16 @@ export class Renderer {
       }
   }
 
-  renderScene(camera, level, entityManager, alpha) {
+  renderScene(camera, level, entityManager) {
     const gl = this.gl;
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
     gl.clearColor(0.0, 0.0, 0.0, 0.0);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
-    this.drawScrollingBackground(camera, level, alpha);
+    this.drawScrollingBackground(camera, level);
 
     gl.useProgram(this.sceneProgram);
-    gl.uniformMatrix4fv(this.sceneUniforms.projection, false, camera.getProjectionMatrix(alpha));
+    gl.uniformMatrix4fv(this.sceneUniforms.projection, false, camera.getProjectionMatrix());
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -358,7 +353,7 @@ export class Renderer {
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, batch.instanceCount);
     }
 
-    this._batchAndDrawDynamicObjects(camera, level, entityManager, alpha);
+    this._batchAndDrawDynamicObjects(camera, level, entityManager);
 
     for (const [_, batch] of this.staticOverlayBatches.entries()) {
         gl.activeTexture(gl.TEXTURE0);
@@ -393,7 +388,7 @@ export class Renderer {
      * to draw hundreds of entities in a single GPU draw call.
      */
 
-    _batchAndDrawDynamicObjects(camera, level, entityManager, alpha) {
+    _batchAndDrawDynamicObjects(camera, level, entityManager) {
         const gl = this.gl;
         const batches = new Map();
 
@@ -451,9 +446,8 @@ export class Renderer {
             if (!renderable.isVisible || (this.previewMode && entityManager.hasComponent(entityId, PlayerControlledComponent))) continue;
 
             const pos = entityManager.getComponent(entityId, PositionComponent);
-            const prevPos = entityManager.getComponent(entityId, PreviousPositionComponent);
-            let renderX = prevPos ? prevPos.x + (pos.x - prevPos.x) * alpha : pos.x;
-            let renderY = prevPos ? prevPos.y + (pos.y - prevPos.y) * alpha : pos.y;
+            let renderX = pos.x;
+            let renderY = pos.y;
             const col = entityManager.getComponent(entityId, CollisionComponent);
 
             const isPlayer = entityManager.hasComponent(entityId, CharacterComponent);
@@ -705,7 +699,7 @@ export class Renderer {
       return { sprite, tex, srcX, frameWidth };
   }
 
-  drawScrollingBackground(camera, level, alpha) {
+  drawScrollingBackground(camera, level) {
     const gl = this.gl;
     const bgAssetKey = level.background;
     const textureInfo = this.textures[bgAssetKey];
@@ -718,14 +712,8 @@ export class Renderer {
     gl.bindTexture(gl.TEXTURE_2D, textureInfo.glTexture);
     gl.uniform1i(this.backgroundUniforms.texture, 0);
 
-    const renderX = camera.prevX + (camera.x - camera.prevX) * alpha;
-    const renderY = camera.prevY + (camera.y - camera.prevY) * alpha;
-
-    const interpolatedBgX = this.prevBackgroundOffset.x + (this.backgroundOffset.x - this.prevBackgroundOffset.x) * alpha;
-    const interpolatedBgY = this.prevBackgroundOffset.y + (this.backgroundOffset.y - this.prevBackgroundOffset.y) * alpha;
-
     gl.uniform2f(this.backgroundUniforms.resolution, this.canvas.width, this.canvas.height);
-    gl.uniform2f(this.backgroundUniforms.camera_offset, renderX + interpolatedBgX, renderY + interpolatedBgY);
+    gl.uniform2f(this.backgroundUniforms.camera_offset, camera.renderX + Math.round(this.backgroundOffset.x), camera.renderY + Math.round(this.backgroundOffset.y));
     gl.uniform1f(this.backgroundUniforms.camera_zoom, camera.zoom);
     gl.uniform2f(this.backgroundUniforms.texture_size, textureInfo.width, textureInfo.height);
 

@@ -1,3 +1,4 @@
+import { menuStyles } from './menu-styles.js';
 import { LitElement, html, css } from 'lit';
 import { formatTime } from '../ui-utils.js';
 import { eventBus } from '../../utils/event-bus.js';
@@ -5,95 +6,47 @@ import './bitmap-text.js';
 import './animated-sprite-card.js';
 
 export class LevelCompleteModal extends LitElement {
-  static styles = css`
-    .modal-overlay {
-      position: absolute;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.7);
-      display: flex; justify-content: center; align-items: center; z-index: 300;
-    }
+  static styles = [menuStyles, css`
     .modal-content {
-      background-color: #333; padding: 30px; border-radius: 12px;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5); color: #eee;
-      text-align: center; position: relative; width: 90%; max-width: 500px;
-      max-height: 90vh; overflow-y: auto;
+      max-width: 500px;
     }
     .title-container { display: flex; justify-content: center; margin-bottom: 25px; }
-    
+
     .coin-display {
       display: flex; align-items: center; justify-content: center; gap: 10px;
-      background: rgba(0,0,0,0.4); padding: 8px 15px; border-radius: 20px;
-      border: 2px solid #f1c40f; margin: 0 auto 20px auto; width: fit-content;
+      background: rgba(0,0,0,0.4); padding: 8px 15px;
+      border: 2px solid #ffcf69; margin: 0 auto 20px auto; width: fit-content;
     }
-    
-    @keyframes pulse-record {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-      100% { transform: scale(1); }
-    }
+
     .new-record {
-      animation: pulse-record 1.5s infinite;
       margin-bottom: 10px;
     }
 
     .stats-container {
       display: flex; flex-direction: column; align-items: center;
       gap: 12px; margin-bottom: 25px; padding: 15px;
-      background-color: #444; border-radius: 8px;
+      background-color: #211e3b;
     }
-    .button-container { display: flex; justify-content: center; gap: 15px; }
-    .modal-image-button {
-      background: transparent; border: none; padding: 0;
-      cursor: pointer; width: 48px; height: 48px;
-      transition: transform 0.2s ease-in-out;
-    }
-    .modal-image-button:hover:not(:disabled) { transform: scale(1.1); }
-    .modal-image-button:disabled { cursor: not-allowed; filter: grayscale(1); opacity: 0.6; }
-    .modal-image-button img { width: 100%; height: 100%; }
-    
+
     .equip-btn {
-        background-color: #4CAF50;
-        border: 2px solid #45a049;
+        background-color: #207565;
+        border: 2px solid #278978;
         color: white;
         padding: 5px 15px;
-        border-radius: 4px;
         cursor: pointer;
         margin-top: 10px;
         font-family: inherit;
         font-weight: bold;
-        transition: all 0.2s;
     }
-    .equip-btn:hover:not(:disabled) { background-color: #45a049; }
+    .equip-btn:hover:not(:disabled) { background-color: #278978; }
     .equip-btn:disabled {
-        background-color: #555;
-        border-color: #666;
+        background-color: #443c68;
+        border-color: #584e7d;
         cursor: default;
         opacity: 0.8;
     }
 
-    .exit-button-container {
-      margin-top: 20px;
-      padding-top: 20px;
-      border-top: 1px solid #555;
-    }
-    .exit-button {
-      background-color: #e74c3c;
-      color: #fff;
-      border: 2px solid #c0392b;
-      padding: 10px 20px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      transition: all 0.2s ease-in-out;
-      width: 100%;
-      box-sizing: border-box;
-    }
-    .exit-button:hover {
-      background-color: #c0392b;
-    }
-  `;
+  `];
 
   static properties = {
     stats: { type: Object },

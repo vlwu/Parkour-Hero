@@ -149,7 +149,6 @@ export class FallingPlatform extends Trap {
         if (this.state === 'idle') {
             this.state = 'active';
             this.playerOnTimer = this.PLAYER_ON_DURATION;
-            this.y = this.initialY;
         }
     }
 

@@ -8,32 +8,32 @@ export class CharacterCard extends LitElement {
       display: flex;
     }
     .character-card {
-      background-color: #555; border: 2px solid #777; border-radius: 8px;
+      background-color: #443c68; border: 2px solid #8576aa;
       padding: 15px; display: flex; flex-direction: column;
-      align-items: center; gap: 10px; transition: all 0.2s ease-in-out;
+      align-items: center; gap: 10px;
       position: relative;
-      width: 100%; 
+      width: 100%;
       box-sizing: border-box;
     }
-    .character-card:not(.locked):hover { border-color: #007bff; transform: translateY(-3px); }
+    .character-card:not(.locked):hover { border-color: #6050ae; transform: translateY(-3px); }
     .character-card.locked { opacity: 0.6; cursor: not-allowed; }
-    .character-card.selected { border-color: #4CAF50; }
-    
+    .character-card.selected { border-color: #78e3b0; }
+
     .char-canvas {
-      width: 64px; height: 64px; background-color: #444; border-radius: 6px;
+      width: 64px; height: 64px; background-color: #211e3b;
       image-rendering: pixelated;
       flex-shrink: 0;
     }
-    .char-name-container { 
+    .char-name-container {
       margin-top: 5px;
     }
-    .char-unlock-container { 
-      display: flex; flex-direction: column; 
+    .char-unlock-container {
+      display: flex; flex-direction: column;
       justify-content: center; align-items: center;
       flex-grow: 1;
       padding: 5px 0;
     }
-    
+
     .description-text {
         font-size: 0.9em;
         color: #ddd;
@@ -42,19 +42,19 @@ export class CharacterCard extends LitElement {
         line-height: 1.3;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-    
+
     .select-button {
-      background-color: #007bff; color: #fff; border: none; padding: 10px 15px;
-      border-radius: 6px; cursor: pointer; width: 100%;
-      transition: background-color 0.2s;
+      background-color: #6050ae; color: #fff; border: none; padding: 10px 15px;
+      cursor: pointer; width: 100%;
+
       display: flex; justify-content: center; align-items: center;
-      margin-top: auto; 
+      margin-top: auto;
       flex-shrink: 0;
     }
-    .select-button:hover:not(:disabled) { background-color: #0056b3; }
-    
-    .selected .select-button { background-color: #4CAF50; cursor: default; }
-    .locked .select-button { background-color: #666; cursor: not-allowed; }
+    .select-button:hover:not(:disabled) { background-color: #7763c8; }
+
+    .selected .select-button { background-color: #207565; cursor: default; }
+    .locked .select-button { background-color: #584e7d; cursor: not-allowed; }
   `;
 
   static properties = {
@@ -104,6 +104,7 @@ export class CharacterCard extends LitElement {
       this.animState.frame = (this.animState.frame + 1) % frameCount;
       
       const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(
         this.idleSprite,

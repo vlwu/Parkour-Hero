@@ -16,7 +16,7 @@ export class CollisionSystem {
     constructor() {
         this.spatialGrid = null;
         this.currentLevel = null;
-        this.trapGridCells = new Map();
+        this.trapGridEntries = new Map();
         this._deltaVector = { dx: 0, dy: 0 };
     }
 
@@ -24,7 +24,7 @@ export class CollisionSystem {
         const cellSize = GRID_CONSTANTS.TILE_SIZE * 2;
         this.spatialGrid = new SpatialGrid(level.width, level.height, cellSize);
         this.currentLevel = level;
-        this.trapGridCells.clear();
+        this.trapGridEntries.clear();
 
         for (let y = 0; y < level.gridHeight; y++) {
             for (let x = 0; x < level.gridWidth; x++) {
@@ -99,32 +99,31 @@ export class CollisionSystem {
         const trapEntities = entityManager.query([TrapComponent]);
         for (const entityId of trapEntities) {
             const trap = entityManager.getComponent(entityId, TrapComponent).trap;
-            const isStatic = !trap.isDynamic;
-            if (!isStatic) {
-                const oldCells = this.trapGridCells.get(trap.id);
-
-                if (trap.solid) {
-                    const hitbox = trap.hitbox;
-                    const newCells = this.spatialGrid.getGridIndices(hitbox);
-
-                    if (oldCells && this._areArraysEqual(oldCells, newCells)) {
-                        continue;
-                    }
-
-                    const gridObject = { ...(hitbox), instance: trap, id: trap.id, isOneWay: trap.oneway || false, surfaceType: trap.surfaceType || trap.type, onLanded: typeof trap.onLanded === 'function' ? trap.onLanded.bind(trap) : null, type: 'trap' };
-
-                    if (oldCells) {
-                        this.spatialGrid.removeObjectFromCells(trap.id, oldCells);
-                    }
-                    this.spatialGrid.insertObjectIntoCells(gridObject, newCells);
-                    this.trapGridCells.set(trap.id, newCells);
-                } else {
-                    if (oldCells) {
-                        this.spatialGrid.removeObjectFromCells(trap.id, oldCells);
-                        this.trapGridCells.delete(trap.id);
-                    }
+            if (!trap.isDynamic) continue;
+            const entry = this.trapGridEntries.get(trap.id);
+            if (!trap.solid) {
+                if (entry) {
+                    this.spatialGrid.removeObjectFromCells(trap.id, entry.cells);
+                    this.trapGridEntries.delete(trap.id);
                 }
+                continue;
             }
+
+            // The same grid cells can contain a platform for many ticks as its bounds move.
+            const hitbox = trap.hitbox;
+            const cells = this.spatialGrid.getGridIndices(hitbox);
+            const collider = entry?.collider ?? {
+                type: 'trap', instance: trap, id: trap.id, isOneWay: !!trap.oneway,
+                surfaceType: trap.surfaceType || trap.type
+            };
+            collider.previousY = collider.y ?? hitbox.y;
+            Object.assign(collider, hitbox);
+            if (entry) {
+                if (this._areArraysEqual(entry.cells, cells)) continue;
+                this.spatialGrid.removeObjectFromCells(trap.id, entry.cells);
+            }
+            this.spatialGrid.insertObjectIntoCells(collider, cells);
+            this.trapGridEntries.set(trap.id, { collider, cells });
         }
     }
 
@@ -158,6 +157,7 @@ export class CollisionSystem {
             const col = entityManager.getComponent(entityId, CollisionComponent);
             const playerCtrl = entityManager.getComponent(entityId, PlayerControlledComponent);
 
+            const previousGround = col.groundEntity;
             col.groundEntity = null;
 
             if (playerCtrl && (playerCtrl.isSpawning || playerCtrl.isDespawning || playerCtrl.needsRespawn)) {
@@ -169,7 +169,17 @@ export class CollisionSystem {
                 continue;
             }
 
-            pos.x += vel.vx * dt;
+            // Carry the rider through the same wall and ceiling checks as player input.
+            let dx = vel.vx * dt;
+            let dy = vel.vy * dt;
+            if (dt > 0 && col.isGrounded && vel.vy >= 0 && previousGround?.solid && previousGround.getMovementDelta) {
+                previousGround.getMovementDelta(this._deltaVector);
+                dx += this._deltaVector.dx;
+                dy += this._deltaVector.dy;
+            }
+            const oldX = pos.x;
+            const oldY = pos.y;
+            pos.x += dx;
             col.isAgainstWall = false;
             col.wallDirection = null;
 
@@ -178,10 +188,9 @@ export class CollisionSystem {
             entityRect.width = col.width;
             entityRect.height = col.height;
 
-            const oldX = pos.x - vel.vx * dt;
             queryBoxH.x = Math.min(pos.x, oldX);
             queryBoxH.y = pos.y;
-            queryBoxH.width = col.width + Math.abs(vel.vx * dt);
+            queryBoxH.width = col.width + Math.abs(dx);
             queryBoxH.height = col.height;
 
             const potentialCollidersH = this.spatialGrid.query(queryBoxH);
@@ -225,10 +234,10 @@ export class CollisionSystem {
                     }
 
                     const PUSH_BUFFER = 0.01;
-                    if (vel.vx > 0) {
+                    if (dx > 0) {
                         pos.x = collider.x - col.width - PUSH_BUFFER;
                         col.wallDirection = 'right';
-                    } else if (vel.vx < 0) {
+                    } else if (dx < 0) {
                         pos.x = collider.x + collider.width + PUSH_BUFFER;
                         col.wallDirection = 'left';
                     }
@@ -241,18 +250,17 @@ export class CollisionSystem {
                 }
             }
 
-            pos.y += vel.vy * dt;
+            pos.y += dy;
             col.isGrounded = false;
             col.hitCeiling = false;
 
             entityRect.x = pos.x;
             entityRect.y = pos.y;
 
-            const oldY = pos.y - vel.vy * dt;
             queryBoxV.x = pos.x;
             queryBoxV.y = Math.min(pos.y, oldY);
             queryBoxV.width = col.width;
-            queryBoxV.height = col.height + Math.abs(vel.vy * dt);
+            queryBoxV.height = col.height + Math.abs(dy);
 
             const potentialCollidersV = this.spatialGrid.query(queryBoxV);
             const validGroundColliders = [];
@@ -267,7 +275,7 @@ export class CollisionSystem {
                 if (isPlayer && isEnemyCollider) {
                     const enemy = entityManager.getComponent(collider.entityId, EnemyComponent);
                     const killable = entityManager.getComponent(collider.entityId, KillableComponent);
-                    const prevBodyBottom = (pos.y - vel.vy * dt) + col.height;
+                    const prevBodyBottom = oldY + col.height;
 
                     const isPacifist = playerCtrl?.pacifist;
 
@@ -302,30 +310,18 @@ export class CollisionSystem {
                     continue;
                 }
 
-                if (vel.vy >= 0) {
-                    const prevBodyBottom = (pos.y - vel.vy * dt) + col.height;
-                    const wasOnThisPlatform = playerCtrl && playerCtrl.previousGroundEntity === collider.instance;
-
-                    let canLand = false;
-                    if (wasOnThisPlatform) {
-                        canLand = true;
-                    } else {
-                        if (prevBodyBottom <= collider.y + 2) {
-                            if (!collider.isOneWay || prevBodyBottom <= collider.y) {
-                                canLand = true;
-                            }
-                        }
-                    }
-
-                    if (canLand) {
+                if (dy >= 0) {
+                    const previousTop = collider.previousY ?? collider.y;
+                    const tolerance = collider.isOneWay ? 0.001 : 2;
+                    if (oldY + col.height <= previousTop + tolerance) {
                         validGroundColliders.push(collider);
                     }
                 } else {
                     const tileAboveIsSolid = collider.isOneWay && level.isSolidAt(collider.x + collider.width / 2, collider.y - 1, true);
 
                     if (!collider.isOneWay || tileAboveIsSolid) {
-                        const prevBodyTop = (pos.y - vel.vy * dt);
-                        const prevBodyXCenter = (pos.x - vel.vx * dt) + col.width / 2;
+                        const prevBodyTop = oldY;
+                        const prevBodyXCenter = oldX + col.width / 2;
                         const colliderXStart = collider.x;
                         const colliderXEnd = collider.x + collider.width;
 
@@ -345,26 +341,6 @@ export class CollisionSystem {
             if (validGroundColliders.length > 0) {
                 const highestGround = validGroundColliders.reduce((prev, current) => (prev.y < current.y ? prev : current));
                 this._landOnSurface(pos, vel, col, highestGround.y, highestGround.surfaceType, highestGround.instance, entityId, entityManager);
-                entityRect.y = pos.y;
-            } else if (col.isGrounded && col.groundEntity && typeof col.groundEntity.getMovementDelta === 'function') {
-                col.groundEntity.getMovementDelta(this._deltaVector);
-                if (this._deltaVector.dy < 0) {
-                    const platformTop = col.groundEntity.hitbox.y;
-                    const playerBottom = pos.y + col.height;
-                    if (playerBottom > platformTop) {
-                        pos.y = platformTop - col.height;
-                        entityRect.y = pos.y;
-                    }
-                }
-            } else if (col.isGrounded && col.groundEntity && col.groundEntity.isDynamic) {
-                const platformTop = col.groundEntity.hitbox.y;
-                const playerBottom = pos.y + col.height;
-                const tolerance = 5;
-
-                if (Math.abs(playerBottom - platformTop) <= tolerance) {
-                    pos.y = platformTop - col.height;
-                    entityRect.y = pos.y;
-                }
             }
 
             if (!col.isGrounded && vel.vy >= 0) {
@@ -376,59 +352,19 @@ export class CollisionSystem {
                 const potentialGround = this.spatialGrid.query(groundProbe);
 
                 for (const ground of potentialGround) {
-                    if (ground.type === 'entity' && ground.entityId === entityId) continue;
                     if (ground.type === 'entity') continue;
 
-                    if (this._isRectColliding(groundProbe, ground)) {
+                    if (groundProbe.y <= ground.y + 0.001 && this._isRectColliding(groundProbe, ground)) {
+                        if (ground.instance?.isDynamic) pos.y = ground.y - col.height;
                         col.isGrounded = true;
                         col.groundType = ground.surfaceType;
                         col.groundEntity = ground.instance;
                         break;
                     }
                 }
-
-                if (!col.isGrounded) {
-                    const trapEntities = entityManager.query([TrapComponent]);
-                    for (const trapId of trapEntities) {
-                        const trap = entityManager.getComponent(trapId, TrapComponent).trap;
-                        if (trap.isDynamic && trap.solid && typeof trap.hitbox === 'object') {
-                            const platformTop = trap.hitbox.y;
-                            const playerBottom = pos.y + col.height;
-                            const tolerance = 5;
-
-                            if (Math.abs(playerBottom - platformTop) <= tolerance &&
-                                pos.x < trap.hitbox.x + trap.hitbox.width &&
-                                pos.x + col.width > trap.hitbox.x) {
-                                col.isGrounded = true;
-                                col.groundType = trap.surfaceType || 'platform';
-                                col.groundEntity = trap;
-                                break;
-                            }
-                        }
-                    }
-                }
-            } else if (col.isGrounded && col.groundEntity && typeof col.groundEntity.getMovementDelta === 'function') {
-                col.groundEntity.getMovementDelta(this._deltaVector);
-                if (this._deltaVector.dy !== 0) {
-                    const platformTop = col.groundEntity.hitbox.y;
-                    const playerBottom = pos.y + col.height;
-                    const tolerance = 2;
-
-                    if (Math.abs(playerBottom - platformTop) <= tolerance) {
-                        pos.y = platformTop - col.height;
-                    }
-                }
-            } else if (col.isGrounded && col.groundEntity && col.groundEntity.isDynamic) {
-                const platformTop = col.groundEntity.hitbox.y;
-                const playerBottom = pos.y + col.height;
-                const tolerance = 5;
-
-                if (Math.abs(playerBottom - platformTop) <= tolerance) {
-                    pos.y = platformTop - col.height;
-                }
             }
 
-            if (playerCtrl && col.isGrounded && col.groundEntity && col.groundEntity !== playerCtrl.previousGroundEntity) {
+            if (playerCtrl && col.isGrounded && col.groundEntity && col.groundEntity !== previousGround) {
                 if (typeof col.groundEntity.onLanded === 'function') {
                     col.groundEntity.onLanded(eventBus);
                 }
@@ -468,7 +404,7 @@ export class CollisionSystem {
         }
 
         const PUSH_BUFFER = 0.01;
-        pos.y = surfaceTopY - col.height - PUSH_BUFFER;
+        pos.y = surfaceTopY - col.height - (groundInstance?.isDynamic ? 0 : PUSH_BUFFER);
         
         if (playerCtrl) {
             playerCtrl.currentDashCount = 0;

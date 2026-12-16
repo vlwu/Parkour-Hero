@@ -1,3 +1,4 @@
+import { menuStyles } from './menu-styles.js';
 import { LitElement, html, css } from 'lit';
 import { map } from 'lit/directives/map.js';
 import { levelSections } from '../../entities/level-definitions.js';
@@ -6,47 +7,26 @@ import { formatTime } from '../ui-utils.js';
 import './bitmap-text.js';
 
 export class StatsModal extends LitElement {
-  static styles = css`
-    :host {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    .modal-overlay {
-      position: absolute;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.7);
-      display: flex; justify-content: center; align-items: center;
-      z-index: 250;
-    }
+  static styles = [menuStyles, css`
     .modal-content {
-      background-color: #333; padding: 30px; border-radius: 12px;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5); color: #eee;
-      text-align: center; position: relative; width: 90%;
-      max-width: 700px; max-height: 80vh; overflow-y: auto;
+      max-width: 700px;
     }
-    .close-button {
-      position: absolute; top: 15px; right: 15px; width: 32px; height: 32px;
-      background-image: url('/assets/Menu/Buttons/Close.png');
-      background-size: cover; background-color: transparent;
-      border: none; cursor: pointer;
-      transition: transform 0.2s ease-in-out;
-    }
-    .close-button:hover { transform: scale(1.1); }
-    
+
     .title-container {
       display: flex;
       justify-content: center;
       margin-bottom: 25px;
     }
-    
+
     .stats-list-container {
       display: flex; flex-direction: column; gap: 20px; padding: 10px;
     }
     .level-section-stats {
-      background-color: #3a3a3a; border-radius: 8px; padding: 15px; border: 1px solid #4a4a4a;
+      background-color: #211e3b; padding: 15px; border: 1px solid #544975;
     }
     .section-title-container {
       margin: 0 0 15px 0;
-      border-bottom: 2px solid #555;
+      border-bottom: 2px solid #443c68;
       padding-bottom: 10px;
     }
     .stats-grid {
@@ -58,9 +38,9 @@ export class StatsModal extends LitElement {
       display: grid;
       grid-template-columns: 100px repeat(3, 1fr);
       align-items: center;
-      background-color: #444;
+      background-color: #211e3b;
       padding: 10px 15px;
-      border-radius: 6px;
+
       gap: 10px;
       text-align: left;
     }
@@ -70,7 +50,7 @@ export class StatsModal extends LitElement {
     }
     .stat-header .stat-cell {
         justify-content: center;
-        border-bottom: 1px solid #666;
+        border-bottom: 1px solid #584e7d;
         padding-bottom: 8px;
     }
     .stat-cell {
@@ -83,11 +63,7 @@ export class StatsModal extends LitElement {
         justify-content: flex-start;
     }
 
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #2a2a2a; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #777; }
-  `;
+  `];
 
   static properties = {
     gameState: { type: Object },
@@ -116,7 +92,7 @@ export class StatsModal extends LitElement {
     return html`
       <div class="modal-overlay" @click=${this._dispatchClose}>
         <div class="modal-content" @click=${e => e.stopPropagation()}>
-          <button class="close-button" @click=${this._dispatchClose}></button>
+          <button class="close-button" aria-label="Close" @click=${this._dispatchClose}></button>
           <div class="title-container">
             <bitmap-text .fontRenderer=${this.fontRenderer} text="Level Statistics" scale="3" outlineColor="black" outlineWidth="2"></bitmap-text>
           </div>

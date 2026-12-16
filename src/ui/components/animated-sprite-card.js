@@ -8,9 +8,9 @@ export class AnimatedSpriteCard extends LitElement {
       height: 100%;
     }
     .card {
-      background-color: #555;
-      border: 2px solid #777;
-      border-radius: 8px;
+      background-color: #443c68;
+      border: 2px solid #8576aa;
+
       padding: 10px;
       display: flex;
       flex-direction: column;
@@ -22,8 +22,8 @@ export class AnimatedSpriteCard extends LitElement {
     .canvas-container {
       width: 64px;
       height: 64px;
-      background-color: #444;
-      border-radius: 6px;
+      background-color: #211e3b;
+
       display: flex;
       justify-content: center;
       align-items: center;
@@ -137,6 +137,7 @@ export class AnimatedSpriteCard extends LitElement {
       this.animState.frame = (this.animState.frame + 1) % this.frameCount;
       
       const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(
         this.sprite,

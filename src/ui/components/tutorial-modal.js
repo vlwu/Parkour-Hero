@@ -1,3 +1,4 @@
+import { menuStyles } from './menu-styles.js';
 import { LitElement, html, css } from 'lit';
 import { map } from 'lit/directives/map.js';
 import { eventBus } from '../../utils/event-bus.js';
@@ -6,19 +7,10 @@ import './keybind-display.js';
 import './animated-sprite-card.js';
 
 export class TutorialModal extends LitElement {
-  static styles = css`
-    :host {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    .modal-overlay {
-      position: absolute; inset: 0; background-color: rgba(0, 0, 0, 0.7);
-      display: flex; justify-content: center; align-items: center; z-index: 400;
-    }
+  static styles = [menuStyles, css`
     .modal-content {
-      background-color: #333; padding: 30px; border-radius: 12px;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5); color: #eee;
-      text-align: center; position: relative; width: 90%; max-width: 750px;
-      max-height: 90vh; display: flex; flex-direction: column;
+      max-width: 750px;
+      display: flex; flex-direction: column;
     }
     .scrollable-content {
         flex-grow: 1;
@@ -37,7 +29,7 @@ export class TutorialModal extends LitElement {
       flex-shrink: 0;
     }
     .section {
-      background-color: #444; border-radius: 8px; border: 1px solid #555;
+      background-color: #211e3b; border: 1px solid #443c68;
       padding: 15px; text-align: left; display: flex; flex-direction: column; gap: 15px;
     }
     p { margin: 0; line-height: 1.6; }
@@ -45,12 +37,12 @@ export class TutorialModal extends LitElement {
       display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; align-items: center;
     }
     .keybind-list { display: flex; flex-direction: column; gap: 10px; }
-    .keybind-item { display: flex; justify-content: space-between; align-items: center; background-color: #555; padding: 10px 15px; border-radius: 8px; }
+    .keybind-item { display: flex; justify-content: space-between; align-items: center; background-color: #443c68; padding: 10px 15px; }
     .keybind-item .label-container { margin-right: 15px; flex-grow: 1; text-align: left; }
-    
+
     .key-display {
-      background-color: #666; color: #fff; border: 1px solid #777;
-      border-radius: 6px; text-align: center;
+      background-color: #584e7d; color: #fff; border: 1px solid #8576aa;
+      text-align: center;
       min-width: 20px; display: inline-flex; justify-content: center;
       align-items: center; padding: 5px 8px;
     }
@@ -62,15 +54,14 @@ export class TutorialModal extends LitElement {
         align-items: center;
     }
     .action-button {
-      background-color: #007bff; color: #fff; border: 2px solid #0056b3;
-      padding: 10px 20px; border-radius: 8px; cursor: pointer;
+      background-color: #6050ae; color: #fff; border: 2px solid #7763c8;
+      padding: 10px 20px; cursor: pointer;
       display: flex; justify-content: center; align-items: center;
-      transition: all 0.2s ease-in-out;
     }
-    .action-button:hover:not(:disabled) { background-color: #0056b3; }
+    .action-button:hover:not(:disabled) { background-color: #7763c8; }
     .action-button:disabled {
-      background-color: #555;
-      border-color: #444;
+      background-color: #443c68;
+      border-color: #211e3b;
       color: #999;
       cursor: not-allowed;
     }
@@ -85,11 +76,7 @@ export class TutorialModal extends LitElement {
       width: 140px;
       flex-shrink: 0;
     }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #2a2a2a; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #777; }
-  `;
+  `];
 
   static properties = {
     keybinds: { type: Object },

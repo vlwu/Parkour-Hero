@@ -1,3 +1,4 @@
+import { menuStyles } from './menu-styles.js';
 import { LitElement, html, css } from 'lit';
 import { map } from 'lit/directives/map.js';
 import { eventBus } from '../../utils/event-bus.js';
@@ -7,46 +8,32 @@ import './bitmap-text.js';
 import './animated-sprite-card.js';
 
 export class ShopModal extends LitElement {
-  static styles = css`
-    :host { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    .modal-overlay {
-      position: absolute; inset: 0; background-color: rgba(0, 0, 0, 0.75);
-      display: flex; justify-content: center; align-items: center; z-index: 250;
-    }
+  static styles = [menuStyles, css`
     .modal-content {
-      background-color: #333; padding: 25px; border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8); color: #eee;
-      text-align: center; position: relative; width: 95%;
-      max-width: 850px; max-height: 85vh; display: flex; flex-direction: column;
+      max-width: 850px;
+      display: flex; flex-direction: column;
     }
-    .close-button {
-      position: absolute; top: 15px; right: 15px; width: 32px; height: 32px;
-      background-image: url('/assets/Menu/Buttons/Close.png');
-      background-size: cover; background-color: transparent;
-      border: none; cursor: pointer; transition: transform 0.2s ease-in-out; z-index: 10;
-    }
-    .close-button:hover { transform: scale(1.1); }
-    
+
     .header {
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px;
-        margin-bottom: 20px; border-bottom: 2px solid #555; padding-bottom: 15px; flex-shrink: 0;
+        margin-bottom: 20px; border-bottom: 2px solid #443c68; padding-bottom: 15px; flex-shrink: 0;
     }
     .coin-display {
         display: flex; align-items: center; gap: 10px;
-        background: rgba(0,0,0,0.4); padding: 8px 15px; border-radius: 20px;
-        border: 2px solid #f1c40f;
+        background: rgba(0,0,0,0.4); padding: 8px 15px;
+        border: 2px solid #ffcf69;
     }
 
     .main-area {
         display: flex; gap: 25px; flex-grow: 1; overflow: hidden; min-height: 0;
     }
-    
+
     .left-panel {
         display: flex; flex-direction: column; align-items: center; width: 180px; flex-shrink: 0; overflow-y: auto;
     }
     .preview-box {
         width: 150px; height: 150px; background-color: #222;
-        border: 2px solid #555; border-radius: 8px; position: relative;
+        border: 2px solid #443c68; position: relative;
         margin-bottom: 15px; overflow: hidden; flex-shrink: 0;
     }
     .preview-box canvas {
@@ -64,8 +51,8 @@ export class ShopModal extends LitElement {
         text-align: center;
         background-color: rgba(0, 0, 0, 0.3);
         padding: 10px;
-        border-radius: 6px;
-        border: 1px solid #555;
+
+        border: 1px solid #443c68;
         width: 100%;
         box-sizing: border-box;
     }
@@ -78,47 +65,43 @@ export class ShopModal extends LitElement {
         display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-shrink: 0;
     }
     .tab-button {
-        background-color: #444; border: 2px solid #666; color: white;
-        padding: 10px 5px; border-radius: 8px; cursor: pointer;
-        transition: all 0.2s; flex: 1; max-width: none;
+        background-color: #211e3b; border: 2px solid #584e7d; color: white;
+        padding: 10px 5px; cursor: pointer;
+      flex: 1; max-width: none;
     }
-    .tab-button.active { background-color: #007bff; border-color: #0056b3; }
-    .tab-button:hover:not(.active) { background-color: #555; }
+    .tab-button.active { background-color: #6050ae; border-color: #7763c8; }
+    .tab-button:hover:not(.active) { background-color: #443c68; }
 
     .items-grid {
         display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
         gap: 15px; overflow-y: auto; padding: 5px; flex-grow: 1;
     }
-    
+
     .shop-item {
-        background-color: #444; border: 2px solid #666; border-radius: 8px;
+        background-color: #211e3b; border: 2px solid #584e7d;
         padding: 15px; display: flex; flex-direction: column; align-items: center; gap: 10px;
-        transition: transform 0.2s, border-color 0.2s; cursor: crosshair;
+      cursor: crosshair;
     }
-    .shop-item.equipped { border-color: #4CAF50; background-color: #3d4a3e; }
-    .shop-item:hover { transform: translateY(-3px); border-color: #007bff; }
+    .shop-item.equipped { border-color: #207565; background-color: #3d4a3e; }
+    .shop-item:hover { transform: translateY(-3px); border-color: #6050ae; }
 
     .item-name { margin-bottom: auto; }
-    
+
     .buy-button {
-        width: 100%; padding: 10px; border-radius: 6px; border: none;
-        cursor: pointer; font-weight: bold; transition: background-color 0.2s;
+        width: 100%; padding: 10px; border: none;
+        cursor: pointer; font-weight: bold;
         display: flex; justify-content: center; align-items: center; gap: 5px;
     }
     .buy-button.purchase { background-color: #f39c12; color: white; }
     .buy-button.purchase:hover { background-color: #e67e22; }
     .buy-button.purchase:disabled { background-color: #7f8c8d; cursor: not-allowed; }
-    
-    .buy-button.equip { background-color: #007bff; color: white; }
-    .buy-button.equip:hover { background-color: #0056b3; }
-    
-    .buy-button.equipped { background-color: #4CAF50; color: white; cursor: default; }
 
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #2a2a2a; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #777; }
-  `;
+    .buy-button.equip { background-color: #6050ae; color: white; }
+    .buy-button.equip:hover { background-color: #7763c8; }
+
+    .buy-button.equipped { background-color: #207565; color: white; cursor: default; }
+
+  `];
 
   static properties = {
     gameState: { type: Object },
@@ -399,7 +382,7 @@ export class ShopModal extends LitElement {
     return html`
       <div class="modal-overlay" @click=${this._dispatchClose}>
         <div class="modal-content" @click=${e => e.stopPropagation()}>
-          <button class="close-button" @click=${this._dispatchClose}></button>
+          <button class="close-button" aria-label="Close" @click=${this._dispatchClose}></button>
 
           <div class="header">
             <bitmap-text .fontRenderer=${this.fontRenderer} text="Cosmetics Shop" scale="3" outlineColor="black" outlineWidth="2"></bitmap-text>

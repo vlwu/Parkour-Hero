@@ -1,6 +1,5 @@
 import { eventBus } from '../utils/event-bus.js';
 import { PositionComponent } from '../components/PositionComponent.js';
-import { PreviousPositionComponent } from '../components/PreviousPositionComponent.js';
 import { VelocityComponent } from '../components/VelocityComponent.js';
 import { RenderableComponent } from '../components/RenderableComponent.js';
 import { CollisionComponent } from '../components/CollisionComponent.js';
@@ -254,14 +253,9 @@ export class PlayerLifecycleSystem {
         const collision = entityManager.getComponent(playerEntityId, CollisionComponent);
         const state = entityManager.getComponent(playerEntityId, StateComponent);
         const health = entityManager.getComponent(playerEntityId, HealthComponent);
-        const prevPos = entityManager.getComponent(playerEntityId, PreviousPositionComponent);
         const charComp = entityManager.getComponent(playerEntityId, CharacterComponent);
 
         pos.x = respawnPosition.x; pos.y = respawnPosition.y;
-        if (prevPos) {
-            prevPos.x = respawnPosition.x;
-            prevPos.y = respawnPosition.y;
-        }
         vel.vx = 0; vel.vy = 0;
 
         const currentDeathCount = oldPlayerCtrl.deathCount;

@@ -19,8 +19,6 @@ if (!gameCanvas || !uiCanvas || !ctx || !gl) {
   throw new Error('Canvas or WebGL2 not available');
 }
 
-ctx.imageSmoothingEnabled = false;
-
 const BASE_WIDTH = 1920;
 const BASE_HEIGHT = 1080;
 
@@ -28,6 +26,7 @@ gameCanvas.width = BASE_WIDTH;
 gameCanvas.height = BASE_HEIGHT;
 uiCanvas.width = BASE_WIDTH;
 uiCanvas.height = BASE_HEIGHT;
+ctx.imageSmoothingEnabled = false;
 
 console.log(`Canvases initialized: ${BASE_WIDTH}x${BASE_HEIGHT}`);
 
@@ -48,8 +47,8 @@ function resizeCanvas() {
     const finalWidth = Math.floor(width);
     const finalHeight = Math.floor(height);
 
-    const left = `${(window.innerWidth - finalWidth) / 2}px`;
-    const top = `${(window.innerHeight - finalHeight) / 2}px`;
+    const left = `${Math.floor((window.innerWidth - finalWidth) / 2)}px`;
+    const top = `${Math.floor((window.innerHeight - finalHeight) / 2)}px`;
 
     const elementsToResize = [gameCanvas, uiCanvas, uiRoot];
     elementsToResize.forEach(el => {
@@ -64,6 +63,7 @@ function resizeCanvas() {
 
     if (uiRoot) {
         uiRoot.style.overflow = 'hidden';
+        uiRoot.style.setProperty('--menu-scale', finalWidth / 1280);
     }
 
     console.log(`Canvases resized to: ${finalWidth}x${finalHeight} (display size)`);

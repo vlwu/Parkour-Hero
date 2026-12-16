@@ -62,7 +62,6 @@ export class PlayerControlledComponent {
 
         this.deathCount = 0;
         this.activeSurfaceSound = null;
-        this.previousGroundEntity = null;
         this.fallDistance = 0;
         this.isInMud = false;
         this.mudSinkAmount = PLAYER_CONSTANTS.HEIGHT / 5;

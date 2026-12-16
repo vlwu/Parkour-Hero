@@ -39,7 +39,7 @@ void main() {
     vec2 rotated_pos = rot_matrix * centered_pos;
 
     // 5. Add the pivot back to the rotated coordinates and then add the object's world position
-    vec2 pos = a_world_position + pivot + rotated_pos;
+    vec2 pos = floor(a_world_position + 0.5) + pivot + rotated_pos;
     
     // Apply the camera's projection matrix to get the final screen position
     gl_Position = u_projection * vec4(pos, 0.0, 1.0);

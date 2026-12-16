@@ -6,6 +6,16 @@ import { PlayerControlledComponent } from '../components/PlayerControlledCompone
 import { PLAYER_CONSTANTS } from '../utils/constants.js';
 import { formatTime } from './ui-utils.js';
 
+function drawPanel(ctx, x, y, width, height) {
+    ctx.fillStyle = '#14142dea';
+    ctx.fillRect(x, y, width, height);
+    ctx.strokeStyle = '#786993';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 3, y + 3, width - 6, height - 6);
+    ctx.fillStyle = '#ffbd69';
+    ctx.fillRect(x + 2, y + 2, width - 4, 4);
+}
+
 export class HUD {
   constructor(ctx, fontRenderer, gameplaySettings, assets) {
     this.ctx = ctx;
@@ -68,22 +78,16 @@ export class HUD {
 
     ctx.clearRect(0, 0, mapWidth, mapHeight);
 
-    // Draw Background & Border
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-    ctx.fillRect(0, 0, mapWidth, mapHeight);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
-    ctx.strokeRect(0, 0, mapWidth, mapHeight);
+    drawPanel(ctx, 0, 0, mapWidth, mapHeight);
 
     // Draw Uncollected Fruits
     if (level && level.fruits) {
-      ctx.fillStyle = '#2b5cb7ff';
+      ctx.fillStyle = '#86dfff';
       for (const fruit of level.fruits) {
         if (!fruit.collected) {
           const fruitMapX = fruit.x * scaleX;
           const fruitMapY = fruit.y * scaleY;
-          ctx.beginPath();
-          ctx.arc(fruitMapX, fruitMapY, 3, 0, 2 * Math.PI);
-          ctx.fill();
+          ctx.fillRect(Math.round(fruitMapX) - 3, Math.round(fruitMapY) - 3, 6, 6);
         }
       }
     }
@@ -93,9 +97,7 @@ export class HUD {
       const trophyMapX = level.trophy.x * scaleX;
       const trophyMapY = level.trophy.y * scaleY;
       ctx.fillStyle = '#f1c40f';
-      ctx.beginPath();
-      ctx.arc(trophyMapX, trophyMapY, 5, 0, 2 * Math.PI);
-      ctx.fill();
+      ctx.fillRect(Math.round(trophyMapX) - 5, Math.round(trophyMapY) - 5, 10, 10);
     }
 
     this._lastLevel = level;
@@ -103,26 +105,16 @@ export class HUD {
     this._lastFruitCount = level ? level.collectedFruitCount : -1;
   }
 
-  _updateTextCache(lines, hudX, hudY, hudWidth, hudHeight, fontOptions, lineHeight, startY, textX) {
-      // Size the cache canvas to hold the entire box exactly
-      this.textCacheCanvas.width = hudWidth;
-      this.textCacheCanvas.height = hudHeight;
+  _updateTextCache(lines) {
+      const width = Math.max(...lines.map(text => this.fontRenderer.getTextWidth(text, 2))) + 40;
+      this.textCacheCanvas.width = width;
+      this.textCacheCanvas.height = 134;
       const ctx = this.textCacheCtx;
-      
-      ctx.clearRect(0, 0, hudWidth, hudHeight);
-
-      // Draw Background Box
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-      ctx.beginPath();
-      ctx.roundRect(0, 0, hudWidth, hudHeight, 10);
-      ctx.fill();
-
-      const localStartX = textX - hudX;
-      const localStartY = startY - hudY;
-
+      drawPanel(ctx, 0, 0, width, this.textCacheCanvas.height);
       lines.forEach((text, index) => {
-        const y = localStartY + index * lineHeight;
-        this.fontRenderer.drawText(ctx, text, localStartX, y, fontOptions);
+          this.fontRenderer.drawText(ctx, text, 20, 16 + index * 26, {
+              scale: 2, color: index === 0 ? '#ffda69' : '#fff4dd'
+          });
       });
   }
 
@@ -168,7 +160,7 @@ export class HUD {
     const viewRectWidth = camera.width * scaleX;
     const viewRectHeight = camera.height * scaleY;
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
     ctx.fillRect(viewRectX, viewRectY, viewRectWidth, viewRectHeight);
 
     // Draw the dynamic player marker
@@ -179,10 +171,8 @@ export class HUD {
             const playerMapX = mapX + (playerPos.x + playerCol.width / 2) * scaleX;
             const playerMapY = mapY + (playerPos.y + playerCol.height / 2) * scaleY;
 
-            ctx.fillStyle = '#1a8916ff';
-            ctx.beginPath();
-            ctx.arc(playerMapX, playerMapY, 5, 0, 2 * Math.PI);
-            ctx.fill();
+            ctx.fillStyle = '#60ffad';
+            ctx.fillRect(Math.round(playerMapX) - 5, Math.round(playerMapY) - 5, 10, 10);
         }
     }
 
@@ -200,14 +190,14 @@ export class HUD {
 
       const barWidth = PLAYER_CONSTANTS.WIDTH; 
       const barHeight = 3;
-      const dashBarHeight = 1.2;
+      const dashBarHeight = 1;
       const spacing = 0; // Spacing between health bar and dash bar (including borders)
       const yOffset = 14; // Distance above player
       const borderSize = 1;
 
       // Draw in World Space relative to camera (handled by camera.apply)
-      const x = pos.x + (col.width - barWidth) / 2;
-      const y = pos.y - yOffset;
+      const x = Math.round(pos.x + (col.width - barWidth) / 2);
+      const y = Math.round(pos.y) - yOffset;
 
       // --- Health Bar ---
       ctx.fillStyle = '#000000';
@@ -225,7 +215,7 @@ export class HUD {
       else if (healthPct > 0.3) ctx.fillStyle = '#f1c40f'; // Yellow
       else ctx.fillStyle = '#e74c3c'; // Red
 
-      ctx.fillRect(x, y, barWidth * healthPct, barHeight);
+      ctx.fillRect(x, y, Math.round(barWidth * healthPct), barHeight);
 
       // --- Dash Cooldown Bar ---
       const dashY = y + barHeight + spacing;
@@ -243,7 +233,7 @@ export class HUD {
       // Foreground Dash
       if (dashPct > 0) {
           ctx.fillStyle = '#00BCD4'; // Cyan
-          ctx.fillRect(x, dashY, barWidth * dashPct, dashBarHeight);
+          ctx.fillRect(x, dashY, Math.round(barWidth * dashPct), dashBarHeight);
       }
       
       // --- Lunar Cycle Indicator ---
@@ -289,53 +279,27 @@ export class HUD {
       const { levelName, collectedFruits, totalFruits, deathCount, soundEnabled, soundVolume, levelTime } = this.stats;
 
       const lines = [
-        `${levelName}`,
-        `Fruits: ${collectedFruits}/${totalFruits}`,
-        `Deaths: ${deathCount || 0}`,
-        `Sound: ${soundEnabled ? 'On' : 'Off'} (${Math.round(soundVolume * 100)}%)`
+        levelName,
+        `Fruits ${collectedFruits}/${totalFruits}  Deaths ${deathCount || 0}`
       ];
-      
-      // Generate a string representation of the stats that affect the cached text
-      const currentStatsStr = lines.join('|');
-
-      const fontOptions = {
-          scale: 2.5,
-          align: 'center',
-          color: 'white',
-          outlineColor: 'black',
-          outlineWidth: 1
-      };
-
-      const horizontalPadding = 40;
-      const hudX = 10;
-      const hudY = 10;
-      const hudHeight = 160; 
-
-      let maxWidth = 0;
-      // Only recalculate widths and redraw cache if the stats have actually changed
-      if (currentStatsStr !== this._lastTextStatsStr) {
-          lines.forEach(line => {
-            const width = this.fontRenderer.getTextWidth(line, fontOptions.scale);
-            if (width > maxWidth) {
-              maxWidth = width;
-            }
-          });
-          
-          const hudWidth = maxWidth + horizontalPadding;
-          const lineHeight = 35;
-          const startY = hudY + 15;
-          const textX = hudX + hudWidth / 2;
-          
-          this._updateTextCache(lines, hudX, hudY, hudWidth, hudHeight, fontOptions, lineHeight, startY, textX);
-          this._lastTextStatsStr = currentStatsStr;
+      const cacheKey = lines.join('|');
+      if (cacheKey !== this._lastTextStatsStr) {
+          this._updateTextCache(lines);
+          this._lastTextStatsStr = cacheKey;
       }
-      
-      // Draw the cached background and text
-      ctx.drawImage(this.textCacheCanvas, hudX, hudY);
-      
-      // We still need hudWidth for the coin display positioning
+
+      const hudX = 20;
+      const hudY = 20;
       const hudWidth = this.textCacheCanvas.width;
-      
+      ctx.drawImage(this.textCacheCanvas, hudX, hudY);
+      this.fontRenderer.drawText(ctx, formatTime(levelTime || 0), hudX + 20, hudY + 70, {
+          scale: 2, color: '#9eeaff'
+      });
+      const audio = soundEnabled ? Math.round(soundVolume * 100) + '%' : 'Off';
+      this.fontRenderer.drawText(ctx, `Sound ${audio}   ${this.fps} FPS`, hudX + 20, hudY + 102, {
+          scale: 1.5, color: '#c9bfde'
+      });
+
       // HUD Coin Display
       this.coinTimer += dt;
       // Use modulo logic to process time debt appropriately without rapid catch-up spins
@@ -358,14 +322,7 @@ export class HUD {
       const coinX = hudX + hudWidth + 15;
       const coinY = hudY;
 
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-      ctx.beginPath();
-      ctx.roundRect(coinX, coinY, coinDisplayWidth, coinDisplayHeight, 24);
-      ctx.fill();
-      
-      ctx.strokeStyle = '#f1c40f';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      drawPanel(ctx, coinX, coinY, coinDisplayWidth, coinDisplayHeight);
 
       const coinSprite = this.assets ? this.assets.coin_icon : null;
       if (coinSprite) {
@@ -383,19 +340,6 @@ export class HUD {
           coinY + (coinDisplayHeight - 10 * coinTextScale) / 2, 
           { scale: coinTextScale, color: '#f1c40f', outlineColor: 'black', outlineWidth: 1 }
       );
-
-      const fpsText = `FPS: ${this.fps}`;
-      const timeText = `Time: ${formatTime(levelTime || 0)}`;
-      const fpsFontOptions = {
-          scale: 2,
-          align: 'left',
-          color: 'white',
-          outlineColor: 'black',
-          outlineWidth: 1
-      };
-      
-      this.fontRenderer.drawText(ctx, fpsText, hudX, hudY + hudHeight + 10, fpsFontOptions);
-      this.fontRenderer.drawText(ctx, timeText, hudX, hudY + hudHeight + 40, fpsFontOptions);
 
       this.drawMinimap(ctx, camera, level, entityManager, playerEntityId);
 

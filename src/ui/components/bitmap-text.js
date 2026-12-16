@@ -44,6 +44,8 @@ export class BitmapText extends LitElement {
     });
 
     if (canvas) {
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', this.text);
         canvas.style.imageRendering = 'pixelated';
         // Clear previous canvas and append the new one
         container.innerHTML = '';

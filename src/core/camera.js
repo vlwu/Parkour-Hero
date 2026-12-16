@@ -42,19 +42,11 @@ export class Camera {
     this.targetX = 0;
     this.targetY = 0;
 
-
-    this.prevX = 0;
-    this.prevY = 0;
-
-
     this.projectionMatrix = new Float32Array(16);
 
   }
 
   update(entityManager, playerEntityId, deltaTime) {
-
-    this.prevX = this.x;
-    this.prevY = this.y;
 
     if (playerEntityId !== null) {
       const playerPos = entityManager.getComponent(playerEntityId, PositionComponent);
@@ -123,15 +115,13 @@ export class Camera {
     this.shakeInitialIntensity = intensity;
   }
 
-  apply(ctx, alpha = 1.0) {
+  get renderX() { return Math.round(this.x + this.shakeX); }
+  get renderY() { return Math.round(this.y + this.shakeY); }
+
+  apply(ctx) {
     ctx.save();
-    const renderX = this.prevX + (this.x - this.prevX) * alpha;
-    const renderY = this.prevY + (this.y - this.prevY) * alpha;
     ctx.scale(this.zoom, this.zoom);
-    ctx.translate(
-      -Math.round(renderX + this.shakeX),
-      -Math.round(renderY + this.shakeY)
-    );
+    ctx.translate(-this.renderX, -this.renderY);
   }
 
   restore(ctx) {
@@ -154,9 +144,6 @@ export class Camera {
     this.y = Math.max(this.minY, Math.min(this.maxY, this.y));
     this.targetX = this.x;
     this.targetY = this.y;
-
-    this.prevX = this.x;
-    this.prevY = this.y;
   }
 
   getViewportBounds() {
@@ -178,17 +165,11 @@ export class Camera {
     this.y = Math.max(this.minY, Math.min(this.maxY, this.y));
   }
 
-  getProjectionMatrix(alpha = 1.0) {
-
-    const renderX = this.prevX + (this.x - this.prevX) * alpha;
-    const renderY = this.prevY + (this.y - this.prevY) * alpha;
-
-
-    const left = (renderX + this.shakeX);
-    const right = (renderX + this.shakeX) + this.width;
-    const top = (renderY + this.shakeY);
-    const bottom = (renderY + this.shakeY) + this.height;
-
+  getProjectionMatrix() {
+    const left = this.renderX;
+    const right = left + this.width;
+    const top = this.renderY;
+    const bottom = top + this.height;
 
     const lr = 1 / (left - right);
     const bt = 1 / (bottom - top);

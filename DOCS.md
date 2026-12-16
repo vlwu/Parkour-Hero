@@ -6,7 +6,7 @@ This document outlines the architectural patterns, data flow, subsystem lifecycl
 
 ## 🏛️ 1. High-Level Architecture Overview
 
-Parkour Hero is built without third-party game engines. It utilizes a data-oriented **Entity-Component-System (ECS)** architecture, a **Fixed-Timestep Physics Loop with Linear Interpolation (Lerp)**, a **Spatial Hash Grid** for collision partitioning, and a **Batch Instanced WebGL2 Renderer**.
+Parkour Hero is built without third-party game engines. It utilizes a data-oriented **Entity-Component-System (ECS)** architecture, a **Fixed-Timestep Physics Loop with Pixel-Snapped Rendering**, a **Spatial Hash Grid** for collision partitioning, and a **Batch Instanced WebGL2 Renderer**.
 
 ```text
                    +------------------------+
@@ -23,7 +23,7 @@ Parkour Hero is built without third-party game engines. It utilizes a data-orien
         |                                             |
  [ PlayerStateSystem (FSM) ]                    [ Renderer (WebGL2 Instancing) ]
         |                                             |
- [ MovementSystem ]                             [ ParticleSystemWebGL ]
+ [ TrapSystem → MovementSystem ]                [ ParticleSystemWebGL ]
         |                                             |
  [ CollisionSystem (SpatialGrid) ]              [ HUD (2D Canvas + Bitmaps) ]
         |                                             |
@@ -45,7 +45,7 @@ Parkour Hero is built without third-party game engines. It utilizes a data-orien
 ### 2.2 Game Loop & Timestep (`src/core/engine.js`)
 * **Fixed Delta Time**: `FIXED_DT = 1 / 60` (16.66ms).
 * **Accumulator Pattern**: Prevents simulation speed discrepancies across 60Hz, 120Hz, and 144Hz monitors.
-* **State Interpolation**: `PreviousPositionComponent` records the prior frame's transform. The renderer blends between past and current position using `alpha = accumulator / targetDt` to eliminate visual micro-stuttering.
+* **Pixel alignment**. The renderer uses the latest completed physics tick for sprites and platforms. The camera and sprite origins snap to world pixels at draw time. Physics keeps fractional positions.
 
 ### 2.3 Collision & Spatial Partitioning (`src/systems/collision-system.js`, `src/utils/spatial-grid.js`)
 * **Spatial Hash Grid**: World space is partitioned into 32px buckets. Only entities in identical or adjacent cells evaluate AABB bounding checks ($O(1)$ average query time).

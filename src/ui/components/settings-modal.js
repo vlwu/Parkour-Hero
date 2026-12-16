@@ -1,3 +1,4 @@
+import { menuStyles } from './menu-styles.js';
 import { LitElement, html, css } from 'lit';
 import { map } from 'lit/directives/map.js';
 import { eventBus } from '../../utils/event-bus.js';
@@ -6,31 +7,10 @@ import './keybind-display.js';
 import './bitmap-text.js';
 
 export class SettingsMenu extends LitElement {
-  static styles = css`
-    :host {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    .modal-overlay {
-      position: absolute;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.7);
-      display: flex; justify-content: center; align-items: center;
-      z-index: 200;
-    }
+  static styles = [menuStyles, css`
     .modal-content {
-      background-color: #333; padding: 30px; border-radius: 12px;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5); color: #eee;
-      text-align: center; position: relative; width: 90%;
-      max-width: 600px; max-height: 80vh; overflow-y: auto;
+      max-width: 600px;
     }
-    .close-button {
-      position: absolute; top: 15px; right: 15px; width: 32px; height: 32px;
-      background-image: url('/assets/Menu/Buttons/Close.png');
-      background-size: cover; background-color: transparent;
-      border: none; cursor: pointer;
-      transition: transform 0.2s ease-in-out;
-    }
-    .close-button:hover { transform: scale(1.1); }
     .close-button:disabled { opacity: 0.5; cursor: not-allowed; }
     .close-button:disabled:hover { transform: none; }
 
@@ -43,34 +23,13 @@ export class SettingsMenu extends LitElement {
         display: flex;
         justify-content: center;
         margin-bottom: 20px;
-        border-bottom: 2px solid #666;
+        border-bottom: 2px solid #584e7d;
         padding-bottom: 10px;
     }
 
-    .settings-section { margin-bottom: 30px; padding: 20px; background-color: #444; border-radius: 8px; border: 1px solid #555; }
-    
-    .settings-section.music-section {
-      background: linear-gradient(135deg, #2b1b42 0%, #3e205c 50%, #201a40 100%);
-      border: 2px solid #9b59b6;
-      border-radius: 12px;
-      box-shadow: 0 0 15px rgba(155, 89, 182, 0.4), inset 0 0 10px rgba(155, 89, 182, 0.2);
-      animation: music-pulse 3s infinite alternate ease-in-out;
-    }
+    .settings-section { margin-bottom: 30px; padding: 20px; background-color: #211e3b; border: 1px solid #443c68; }
 
-    @keyframes music-pulse {
-      0% {
-        border-color: #9b59b6;
-        box-shadow: 0 0 12px rgba(155, 89, 182, 0.3), inset 0 0 8px rgba(155, 89, 182, 0.15);
-      }
-      50% {
-        border-color: #e056fd;
-        box-shadow: 0 0 22px rgba(224, 86, 253, 0.6), inset 0 0 14px rgba(224, 86, 253, 0.3);
-      }
-      100% {
-        border-color: #f1c40f;
-        box-shadow: 0 0 15px rgba(241, 196, 15, 0.4), inset 0 0 10px rgba(241, 196, 15, 0.2);
-      }
-    }
+    .settings-section.music-section { border-color: #b38bea; }
 
     .music-title-container {
       border-bottom: 2px solid #9b59b6;
@@ -85,15 +44,15 @@ export class SettingsMenu extends LitElement {
       border: 1px solid rgba(155, 89, 182, 0.3);
     }
 
-    .setting-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 10px; background-color: #555; border-radius: 6px; }
+    .setting-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 10px; background-color: #443c68; }
     .setting-item .label-container { flex-grow: 1; text-align: left; }
 
     .toggle-button {
-        border: 2px solid #777; padding: 8px 16px; border-radius: 6px; cursor: pointer;
-        min-width: 70px; transition: all 0.2s ease-in-out;
+        border: 2px solid #8576aa; padding: 8px 16px; cursor: pointer;
+        min-width: 70px;
         display: flex; justify-content: center; align-items: center;
     }
-    .toggle-button.sound-enabled { background-color: #4CAF50; border-color: #45a049; }
+    .toggle-button.sound-enabled { background-color: #207565; border-color: #278978; }
     .toggle-button.sound-disabled { background-color: #f44336; border-color: #d32f2f; }
 
     .volume-control { display: flex; align-items: center; gap: 10px; }
@@ -108,14 +67,14 @@ export class SettingsMenu extends LitElement {
       -webkit-appearance: none;
       height: 16px;
       width: 16px;
-      border-radius: 50%;
+
       cursor: pointer;
       margin-top: -6px;
     }
     input[type=range]::-moz-range-thumb {
       height: 16px;
       width: 16px;
-      border-radius: 50%;
+
       cursor: pointer;
       border: none;
     }
@@ -123,21 +82,19 @@ export class SettingsMenu extends LitElement {
       width: 100%;
       height: 4px;
       cursor: pointer;
-      background: #666;
-      border-radius: 2px;
+      background: #584e7d;
     }
     input[type=range]::-moz-range-track {
       width: 100%;
       height: 4px;
       cursor: pointer;
-      background: #666;
-      border-radius: 2px;
+      background: #584e7d;
     }
 
     /* Volume Slider Colors */
-    input[type="range"].volume-enabled::-webkit-slider-thumb { background: #4CAF50; }
-    input[type="range"].volume-enabled::-moz-range-thumb { background: #4CAF50; }
-    
+    input[type="range"].volume-enabled::-webkit-slider-thumb { background: #207565; }
+    input[type="range"].volume-enabled::-moz-range-thumb { background: #207565; }
+
     input[type="range"].volume-disabled::-webkit-slider-thumb { background: #f44336; }
     input[type="range"].volume-disabled::-moz-range-thumb { background: #f44336; }
 
@@ -146,22 +103,18 @@ export class SettingsMenu extends LitElement {
     input[type="range"].minimap-slider::-moz-range-thumb { background: #3498db; }
 
     .action-button {
-        background-color: #007bff; color: #fff; border: none; padding: 10px 20px;
-        border-radius: 6px; cursor: pointer;
+        background-color: #6050ae; color: #fff; border: none; padding: 10px 20px;
+      cursor: pointer;
         display: flex; justify-content: center; align-items: center;
     }
-    .action-button:hover:not(:disabled) { background-color: #0056b3; }
-    .action-button:disabled { background-color: #666; cursor: not-allowed; opacity: 0.7; }
+    .action-button:hover:not(:disabled) { background-color: #7763c8; }
+    .action-button:disabled { background-color: #584e7d; cursor: not-allowed; opacity: 0.7; }
 
     .keybind-list { display: flex; flex-direction: column; gap: 15px; }
-    .keybind-item { display: flex; justify-content: space-between; align-items: center; background-color: #555; padding: 12px 15px; border-radius: 8px; }
+    .keybind-item { display: flex; justify-content: space-between; align-items: center; background-color: #443c68; padding: 12px 15px; }
     .keybind-item .label-container { margin-right: 15px; flex-grow: 1; text-align: left; }
 
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #2a2a2a; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #777; }
-  `;
+  `];
 
   static properties = {
     keybinds: { type: Object },
@@ -260,7 +213,7 @@ export class SettingsMenu extends LitElement {
     return html`
       <div class="modal-overlay" @click=${this._dispatchClose}>
         <div class="modal-content" @click=${e => e.stopPropagation()}>
-          <button class="close-button" @click=${this._dispatchClose} ?disabled=${this._hasDuplicates()}></button>
+          <button class="close-button" aria-label="Close" @click=${this._dispatchClose} ?disabled=${this._hasDuplicates()}></button>
 
           <div class="title-container">
             <bitmap-text .fontRenderer=${this.fontRenderer} text="Game Settings" scale="3" outlineColor="black" outlineWidth="2"></bitmap-text>

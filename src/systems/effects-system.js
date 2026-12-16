@@ -111,10 +111,10 @@ export class EffectsSystem {
         }
     }
 
-    render(ctx, camera, alpha) {
+    render(ctx, camera) {
         if (this.activeEffects.length === 0 && this.damageIndicators.length === 0 && this.respawnTimers.length === 0) return;
 
-        camera.apply(ctx, alpha);
+        camera.apply(ctx);
 
         const sprite = this.assets['fruit_collected'];
         if (sprite) {

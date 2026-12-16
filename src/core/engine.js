@@ -20,8 +20,6 @@ import { MovementSystem } from '../systems/movement-system.js';
 import { GameFlowSystem } from '../systems/game-flow-system.js';
 import { EffectsSystem } from '../systems/effects-system.js';
 import { HealthComponent } from '../components/HealthComponent.js';
-import { PositionComponent } from '../components/PositionComponent.js';
-import { PreviousPositionComponent } from '../components/PreviousPositionComponent.js';
 import { CollisionComponent } from '../components/CollisionComponent.js';
 import { EnemySystem } from '../systems/enemy-system.js';
 import { Level } from '../entities/level.js';
@@ -88,6 +86,7 @@ export class Engine {
     this.systems = [
         this.inputSystem,
         this.playerStateSystem,
+        this.trapSystem,
         this.movementSystem,
         this.collisionSystem,
         this.environmentSystem,
@@ -95,7 +94,6 @@ export class Engine {
         this.combatSystem,
         this.enemySystem,
         this.bulletSystem,
-        this.trapSystem,
         this.gameplaySystem,
         this.playerLifecycleSystem,
         this.renderer,
@@ -217,7 +215,7 @@ export class Engine {
      * Uses a semi-fixed timestep accumulator (FIXED_DT = 1/60).
      * 1. Calculates frame delta (capped at 250ms to prevent spiral of death).
      * 2. Runs fixed physics/simulation ticks while accumulator >= targetDt.
-     * 3. Calculates remaining alpha ratio for visual interpolation in Renderer.
+     * 3. Draws the latest completed tick so sprites and platforms share a frame.
      */
 
   gameLoop(currentTime = performance.now()) {
@@ -252,8 +250,7 @@ export class Engine {
         this.accumulator -= targetDt;
     }
 
-    const alpha = this.accumulator / targetDt;
-    this.render(alpha, renderDeltaTime);
+    this.render(renderDeltaTime);
 
     requestAnimationFrame((time) => this.gameLoop(time));
   }
@@ -354,18 +351,6 @@ export class Engine {
   update(dt) {
     if (!this.currentLevel) return;
 
-    const entitiesToInterpolate = this.entityManager.query([PositionComponent]);
-    for (const entityId of entitiesToInterpolate) {
-        const pos = this.entityManager.getComponent(entityId, PositionComponent);
-        let prevPos = this.entityManager.getComponent(entityId, PreviousPositionComponent);
-        if (prevPos) {
-            prevPos.x = pos.x;
-            prevPos.y = pos.y;
-        } else {
-            this.entityManager.addComponent(entityId, new PreviousPositionComponent(pos.x, pos.y));
-        }
-    }
-
     this.camera.update(this.entityManager, this.playerEntityId, dt);
     this.currentLevel.update(dt, this.entityManager, this.playerEntityId, eventBus, this.camera);
 
@@ -422,14 +407,14 @@ export class Engine {
       if (this.camera) this.camera.shake(intensity, duration);
   }
 
-  render(alpha, renderDeltaTime) {
+  render(renderDeltaTime) {
     if (!this.currentLevel) return;
 
-    this.renderer.renderScene(this.camera, this.currentLevel, this.entityManager, alpha);
-    this.particleSystem.render(this.camera, alpha);
+    this.renderer.renderScene(this.camera, this.currentLevel, this.entityManager);
+    this.particleSystem.render(this.camera);
 
     this.ctx.clearRect(0, 0, this.ctx.canvas.width, this.ctx.canvas.height);
-    this.effectsSystem.render(this.ctx, this.camera, alpha);
+    this.effectsSystem.render(this.ctx, this.camera);
     this.hud.drawGameHUD(this.ctx, this.camera, this.currentLevel, renderDeltaTime, this.entityManager, this.playerEntityId);
     this.uiSystem.render(this.ctx, this.timeScale > 0);
     this.transitionSystem.render(this.ctx);
