@@ -12,7 +12,7 @@ import { PlayerControlledComponent } from '../src/components/PlayerControlledCom
 import { VelocityComponent } from '../src/components/VelocityComponent.js';
 import { CollisionComponent } from '../src/components/CollisionComponent.js';
 import { RenderableComponent } from '../src/components/RenderableComponent.js';
-import { PLAYER_CONSTANTS } from '../src/utils/constants.js';
+import { COSMETICS, PLAYER_CONSTANTS } from '../src/utils/constants.js';
 import { eventBus } from '../src/utils/event-bus.js';
 
 function player(name) {
@@ -37,6 +37,31 @@ function player(name) {
     assert.equal(sprite.animationState, 'idle');
     return { ctrl, input, col, vel, sprite, tick, context };
 }
+
+test('each dash plays its own sound once, with the original whoosh as fallback', t => {
+    const { gameplaySounds } = JSON.parse(readFileSync('public/asset-manifest.json'));
+    const heard = [];
+    const listen = ({ key }) => heard.push(key);
+    eventBus.subscribe('playSound', listen);
+    t.after(() => eventBus.unsubscribe('playSound', listen));
+    const paths = new Set();
+    for (const { id } of [...COSMETICS.dash, { id: 'unknown' }]) {
+        const { context, input, tick } = player('PinkMan');
+        context.gameState.equippedCosmetics.dash = id;
+        heard.length = 0;
+        input.dashPressedThisFrame = true;
+        tick();
+        input.dashPressedThisFrame = false;
+        for (let i = 0; i < 15; i++) tick();
+        const fallback = id === 'default_dash' || id === 'unknown';
+        assert.deepEqual(heard, [fallback ? 'dash' : id]);
+        const path = gameplaySounds[heard[0]];
+        if (fallback) assert.equal(path, '/assets/Sounds/Whoosh.mp3');
+        else assert.equal(readFileSync('public' + path).toString('ascii', 0, 4), 'RIFF');
+        paths.add(path);
+    }
+    assert.equal(paths.size, COSMETICS.dash.length);
+});
 
 test('Dusk cannot double jump but can glide, release and land without auto-jumping', () => {
     const { ctrl, input, col, vel, sprite, tick } = player('Dusk');

@@ -314,11 +314,11 @@ export const PARTICLE_CONFIGS = {
 export const COSMETICS = {
     dash: [
         { id: 'default_dash', name: 'Default', cost: 0, preview: { type: 'dash', particle: 'default_dash' } },
-        { id: 'phantom_dash', name: 'Phantom', cost: 50, preview: { type: 'dash', ghost: true } },
-        { id: 'rainbow_dash', name: 'Rainbow', cost: 75, preview: { type: 'dash', particle: 'rainbow_dash' } },
-        { id: 'leaf_dash', name: 'Leaf Swirl', cost: 75, preview: { type: 'dash', particle: 'leaf_dash' } },
-        { id: 'fiery_comet_dash', name: 'Fiery Comet', cost: 100, preview: { type: 'dash', particle: 'fiery_comet_dash' } },
-        { id: 'starfall_dash', name: 'Starfall', cost: 125, preview: { type: 'dash', particle: 'starfall_dash' } }
+        { id: 'phantom_dash', sound: 'phantom_dash', name: 'Phantom', cost: 50, preview: { type: 'dash', ghost: true } },
+        { id: 'rainbow_dash', sound: 'rainbow_dash', name: 'Rainbow', cost: 75, preview: { type: 'dash', particle: 'rainbow_dash' } },
+        { id: 'leaf_dash', sound: 'leaf_dash', name: 'Leaf Swirl', cost: 75, preview: { type: 'dash', particle: 'leaf_dash' } },
+        { id: 'fiery_comet_dash', sound: 'fiery_comet_dash', name: 'Fiery Comet', cost: 100, preview: { type: 'dash', particle: 'fiery_comet_dash' } },
+        { id: 'starfall_dash', sound: 'starfall_dash', name: 'Starfall', cost: 125, preview: { type: 'dash', particle: 'starfall_dash' } }
     ],
     death: [
         { id: 'default_death', name: 'Default', cost: 0, preview: { type: 'death', particle: 'default_death' } },

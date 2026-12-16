@@ -378,10 +378,9 @@ export class PlayerStateSystem {
             vel.vx = renderable.direction === 'right' ? ctrl.dashSpeed : -ctrl.dashSpeed;
             vel.vy = 0;
             ctrl.dashCooldownTimer = PLAYER_CONSTANTS.DASH_COOLDOWN * ctrl.dashCooldownMult;
-            eventBus.publish('playSound', { key: 'dash', volume: 0.7, channel: 'SFX' });
-            
-            const dashType = gameState.equippedCosmetics ? gameState.equippedCosmetics.dash : 'default_dash';
+            const dashType = gameState.equippedCosmetics?.dash ?? 'default_dash';
             const dashDef = COSMETICS.dash.find(d => d.id === dashType);
+            eventBus.publish('playSound', { key: dashDef?.sound ?? 'dash', channel: 'SFX' });
             
             if (!(dashDef && dashDef.preview && dashDef.preview.ghost)) {
                 eventBus.publish('createParticles', { x: pos.x + col.width / 2, y: pos.y + col.height / 2, type: dashType, direction: renderable.direction });
