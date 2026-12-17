@@ -7,6 +7,7 @@ export const PLAYER_CONSTANTS = {
   // Hitbox for collision detection. Adjust these values for gameplay feel.
   WIDTH: 26,
   HEIGHT: 26,
+  HURTBOX_INSET: 2,
 
   // Larger visual size for spawn/despawn animations.
   SPAWN_WIDTH: 96,

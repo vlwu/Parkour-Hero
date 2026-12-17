@@ -1,3 +1,4 @@
+import { overlapsPlayer } from '../utils/player-hitbox.js';
 import { PLAYER_CONSTANTS, GRID_CONSTANTS, TRAP_CONSTANTS } from '../utils/constants.js';
 import { eventBus } from '../utils/event-bus.js';
 import { PositionComponent } from '../components/PositionComponent.js';
@@ -203,25 +204,7 @@ export class CollisionSystem {
                     const isEnemyCollider = collider.type === 'entity' && entityManager.hasComponent(collider.entityId, EnemyComponent);
 
                     if (isPlayer && isEnemyCollider) {
-                        const playerCtrlCheck = entityManager.getComponent(entityId, PlayerControlledComponent);
-                        if (playerCtrlCheck && playerCtrlCheck.isDashing) {
-                            continue;
-                        }
-
-                        const enemy = entityManager.getComponent(collider.entityId, EnemyComponent);
-                        const killable = entityManager.getComponent(collider.entityId, KillableComponent);
-                        if (!enemy.isDead && (!killable || killable.dealsContactDamage)) {
-                            let damageAmount = 1000;
-                            if (killable) {
-                                if (typeof killable.contactDamage === 'function') {
-                                    damageAmount = killable.contactDamage(collider.entityId, entityManager);
-                                } else {
-                                    damageAmount = killable.contactDamage;
-                                }
-                            }
-                            eventBus.publish('playerTookDamage', { amount: damageAmount, source: 'enemy_contact' });
-                            return;
-                        }
+                        if (!playerCtrl.isDashing && this._damageOnContact(pos, col, collider, entityManager)) return;
                         continue;
                     }
 
@@ -286,23 +269,7 @@ export class CollisionSystem {
                         continue;
                     }
 
-                    const playerCtrlCheck = entityManager.getComponent(entityId, PlayerControlledComponent);
-                    if (playerCtrlCheck && playerCtrlCheck.isDashing) {
-                        continue;
-                    }
-
-                    if (!enemy.isDead && (!killable || killable.dealsContactDamage)) {
-                        let damageAmount = 1000;
-                        if (killable) {
-                            if (typeof killable.contactDamage === 'function') {
-                                damageAmount = killable.contactDamage(collider.entityId, entityManager);
-                            } else {
-                                damageAmount = killable.contactDamage;
-                            }
-                        }
-                        eventBus.publish('playerTookDamage', { amount: damageAmount, source: 'enemy_contact' });
-                        return;
-                    }
+                    if (!playerCtrl.isDashing && this._damageOnContact(pos, col, collider, entityManager)) return;
                     continue;
                 }
 
@@ -384,6 +351,20 @@ export class CollisionSystem {
             this.spatialGrid.removeObjectFromCells(entityId, dynCol._spatialGridCells);
             dynCol._spatialGridCells.length = 0;
         }
+    }
+
+    _damageOnContact(pos, col, collider, entityManager) {
+        if (!overlapsPlayer(pos, col, collider)) return false;
+        const enemy = entityManager.getComponent(collider.entityId, EnemyComponent);
+        const killable = entityManager.getComponent(collider.entityId, KillableComponent);
+        if (enemy.isDead || (killable && !killable.dealsContactDamage)) return false;
+
+        const damage = killable ? killable.contactDamage : 1000;
+        const amount = typeof damage === 'function'
+            ? killable.contactDamage(collider.entityId, entityManager)
+            : damage;
+        eventBus.publish('playerTookDamage', { amount, source: 'enemy_contact' });
+        return true;
     }
 
     _isRectColliding(rectA, rectB) {

@@ -1,3 +1,4 @@
+import { overlapsPlayer } from '../utils/player-hitbox.js';
 import { Trap } from './templates/Trap.js';
 import { TRAP_CONSTANTS } from '../utils/constants.js';
 
@@ -78,13 +79,7 @@ export class FireTrap extends Trap {
         if (this.state === 'on' && playerData) {
             const hazardHitbox = this.damageHitbox;
 
-            if (
-                hazardHitbox &&
-                playerData.x < hazardHitbox.x + hazardHitbox.width &&
-                playerData.x + playerData.width > hazardHitbox.x &&
-                playerData.y < hazardHitbox.y + hazardHitbox.height &&
-                playerData.y + playerData.height > hazardHitbox.y
-            ) {
+            if (hazardHitbox && overlapsPlayer(playerData, playerData, hazardHitbox)) {
                 this.damageTimer += dt;
                 if (this.damageTimer >= TRAP_CONSTANTS.FIRE_TRAP_DAMAGE_INTERVAL) {
                     this.damageTimer -= TRAP_CONSTANTS.FIRE_TRAP_DAMAGE_INTERVAL;

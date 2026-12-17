@@ -1,3 +1,4 @@
+import { overlapsPlayer } from '../utils/player-hitbox.js';
 import { PositionComponent } from '../components/PositionComponent.js';
 import { VelocityComponent } from '../components/VelocityComponent.js';
 import { CollisionComponent } from '../components/CollisionComponent.js';
@@ -33,29 +34,14 @@ export class CombatSystem {
     }
 
     _isCollidingWith(pos, col, other) {
-        let hx, hy, hw, hh;
-        if (other.damageHitbox) {
-            hx = other.damageHitbox.x;
-            hy = other.damageHitbox.y;
-            hw = other.damageHitbox.width;
-            hh = other.damageHitbox.height;
-        } else if (other.hitbox) {
-            hx = other.hitbox.x;
-            hy = other.hitbox.y;
-            hw = other.hitbox.width;
-            hh = other.hitbox.height;
-        } else {
-            hw = other.width || other.size;
-            hh = other.height || other.size;
-            hx = other.x - hw / 2;
-            hy = other.y - hh / 2;
+        const size = other.width ?? other.size;
+        const height = other.height ?? other.size;
+        const box = other.damageHitbox ?? other.hitbox ?? {
+            x: other.x - size / 2, y: other.y - height / 2, width: size, height
+        };
+        if (other.type === 'fan' || other.type === 'arrow_bubble' || other.type === 'trampoline') {
+            return overlapsPlayer(pos, col, box, box, 0);
         }
-
-        return (
-            pos.x < hx + hw &&
-            pos.x + col.width > hx &&
-            pos.y < hy + hh &&
-            pos.y + col.height > hy
-        );
+        return overlapsPlayer(pos, col, box);
     }
 }

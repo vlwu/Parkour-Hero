@@ -1,3 +1,4 @@
+import { overlapsPlayer } from '../utils/player-hitbox.js';
 import { eventBus } from '../utils/event-bus.js';
 import { PositionComponent } from '../components/PositionComponent.js';
 import { VelocityComponent } from '../components/VelocityComponent.js';
@@ -28,8 +29,8 @@ export class BulletSystem {
         }
 
         const bulletEntities = entityManager.query([BulletComponent, PositionComponent, VelocityComponent, CollisionComponent]);
-        const playerPos = playerEntityId ? entityManager.getComponent(playerEntityId, PositionComponent) : null;
-        const playerCol = playerEntityId ? entityManager.getComponent(playerEntityId, CollisionComponent) : null;
+        const playerPos = playerEntityId != null ? entityManager.getComponent(playerEntityId, PositionComponent) : null;
+        const playerCol = playerEntityId != null ? entityManager.getComponent(playerEntityId, CollisionComponent) : null;
 
         for (const id of bulletEntities) {
             const bullet = entityManager.getComponent(id, BulletComponent);
@@ -67,17 +68,10 @@ export class BulletSystem {
                 this.bulletPool.push(id);
             };
 
-            if (playerPos && playerCol) {
-                if (
-                    pos.x < playerPos.x + playerCol.width &&
-                    pos.x + col.width > playerPos.x &&
-                    pos.y < playerPos.y + playerCol.height &&
-                    pos.y + col.height > playerPos.y
-                ) {
-                    eventBus.publish('playerTookDamage', { amount: bullet.damage, source: 'bullet' });
-                    destroyBullet(playerPos);
-                    continue;
-                }
+            if (playerPos && playerCol && overlapsPlayer(playerPos, playerCol, pos, col)) {
+                eventBus.publish('playerTookDamage', { amount: bullet.damage, source: 'bullet' });
+                destroyBullet(playerPos);
+                continue;
             }
 
             // We use `wallDirection !== null` instead of `isAgainstWall`.

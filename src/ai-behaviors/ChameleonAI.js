@@ -3,7 +3,7 @@ import { PositionComponent } from '../components/PositionComponent.js';
 import { CollisionComponent } from '../components/CollisionComponent.js';
 import { eventBus } from '../utils/event-bus.js';
 import { ENEMY_DEFINITIONS } from '../entities/enemy-definitions.js';
-import { ENEMY_STATES, ANIMATION_STATES, DIRECTIONS, EVENTS } from '../utils/constants.js';
+import { ENEMY_STATES, ANIMATION_STATES, DIRECTIONS, EVENTS, PLAYER_CONSTANTS } from '../utils/constants.js';
 
 export class ChameleonAI extends BaseAI {
     constructor(entityId, entityManager, level, playerEntityId) {
@@ -105,14 +105,14 @@ export class ChameleonAI extends BaseAI {
             if (playerData) {
                 const playerCenterX = playerData.pos.x + playerData.col.width / 2;
                 const selfCenterX = this.pos.x + this.col.width / 2;
-                const attackReach = this.attackRange + (this.col.width / 2);
+                const attackReach = this.attackRange + this.col.width / 2 - PLAYER_CONSTANTS.HURTBOX_INSET;
                 const isPlayerRight = this.renderable.direction === DIRECTIONS.RIGHT;
                 const inRangeX = isPlayerRight
                     ? (playerCenterX > selfCenterX && playerCenterX < selfCenterX + attackReach)
                     : (playerCenterX < selfCenterX && playerCenterX > selfCenterX - attackReach);
 
                 const verticalDistance = Math.abs((playerData.pos.y + playerData.col.height / 2) - (this.pos.y + this.col.height / 2));
-                const inRangeY = verticalDistance < this.col.height;
+                const inRangeY = verticalDistance < this.col.height - PLAYER_CONSTANTS.HURTBOX_INSET;
 
                 if (inRangeX && inRangeY) {
                     eventBus.publish(EVENTS.PLAYER_TOOK_DAMAGE, { amount: this.attackDamage, source: 'chameleon' });
