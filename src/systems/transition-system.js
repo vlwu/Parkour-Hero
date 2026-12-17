@@ -72,7 +72,9 @@ export class TransitionSystem {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
 
         for (const diamond of this.diamonds) {
-            const progress = Math.max(0, Math.min(1, (this.progress - diamond.delay) / TILE_DURATION));
+            // Progress counts down during reveal, so mirror the delay to keep moving southeast.
+            const delay = this.state === 'fading-out' ? 1 - TILE_DURATION - diamond.delay : diamond.delay;
+            const progress = Math.max(0, Math.min(1, (this.progress - delay) / TILE_DURATION));
             if (progress > 0) {
                 const scale = progress * progress * (3 - 2 * progress);
                 // A small overlap closes the seams between full-size diamonds.

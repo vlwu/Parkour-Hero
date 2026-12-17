@@ -60,7 +60,7 @@ test('level and menu events preserve the selected track, position and play/pause
     assert.equal(sourceChanges, 2);
 });
 
-test('the diamond wipe covers the viewport and holds while a level loads', async () => {
+test('the diamond wipe covers and reveals from top left to bottom right, holding during load', async () => {
     const canvas = { width: 1920, height: 1080 };
     const transition = new TransitionSystem(canvas, { transition: {} });
     const diamonds = [];
@@ -75,19 +75,30 @@ test('the diamond wipe covers the viewport and holds while a level loads', async
     transition.start(() => new Promise(resolve => { finishLoad = resolve; }), () => { completed = true; });
     transition.render(ctx);
     assert.equal(diamonds.length, 0);
-    transition.update(0.5);
+    const covered = (x, y) => diamonds.some(d => Math.abs(x - d.x) + Math.abs(y - d.y) < d.radius);
+    transition.update(0.25);
+    transition.render(ctx);
+    assert.ok(covered(0, 0));
+    assert.ok(!covered(canvas.width, canvas.height));
+    diamonds.length = 0;
+    transition.update(0.25);
     await Promise.resolve();
     transition.update(1);
     assert.equal(transition.state, 'covered');
     transition.render(ctx);
     for (let y = 0; y <= canvas.height; y += 8) {
         for (let x = 0; x <= canvas.width; x += 8) {
-            assert.ok(diamonds.some(d => Math.abs(x - d.x) + Math.abs(y - d.y) < d.radius));
+            assert.ok(covered(x, y));
         }
     }
     finishLoad();
     await new Promise(resolve => setImmediate(resolve));
-    transition.update(0.55);
+    diamonds.length = 0;
+    transition.update(0.275);
+    transition.render(ctx);
+    assert.ok(!covered(0, 0));
+    assert.ok(covered(canvas.width, canvas.height));
+    transition.update(0.275);
     assert.equal(completed, true);
     assert.equal(transition.state, 'idle');
 });
