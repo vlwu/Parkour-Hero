@@ -565,7 +565,7 @@ export class Renderer {
                     detail.x, detail.y, size, size,
                     details.atlasRegion.x + column * size,
                     details.atlasRegion.y + detail.row * size,
-                    size, size, detail.flip, 1, 0, 1, 1, 1, 1
+                    size, size, detail.flip, 1, detail.rotation, 1, 1, 1, 1
                 ]);
             }
         }
