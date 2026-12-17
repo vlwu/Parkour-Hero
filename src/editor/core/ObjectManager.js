@@ -11,9 +11,13 @@ export class ObjectManager {
         this.nextObjectId = 0;
     }
 
+    render() {
+        this.view.renderObjects(this.objects);
+    }
+
     clear() {
         this.objects = [];
-        this.view.renderObjects(this.objects);
+        this.render();
     }
 
     load(levelData) {
@@ -97,7 +101,7 @@ export class ObjectManager {
                 });
             }
         }
-        this.view.renderObjects(this.objects);
+        this.render();
     }
     addObject(type, pixelX, pixelY) {
         let replacedSpawn = null;
@@ -151,20 +155,20 @@ export class ObjectManager {
         newObject.y = round(newObject.y);
 
         this.objects.push(newObject);
-        this.view.renderObjects(this.objects);
+        this.render();
         return { newObject, replacedSpawn };
     }
 
     addObjectInstance(obj) {
         this.objects.push(obj);
-        this.view.renderObjects(this.objects);
+        this.render();
     }
 
     deleteObject(id) {
         const index = this.objects.findIndex(o => o.id === id);
         if (index === -1) return null;
         const deletedObject = this.objects.splice(index, 1);
-        this.view.renderObjects(this.objects);
+        this.render();
         return deletedObject;
     }
 
@@ -172,7 +176,7 @@ export class ObjectManager {
         const obj = this.getObject(id);
         if (obj) {
             obj[prop] = value;
-            this.view.renderObjects(this.objects);
+            this.render();
         }
     }
 

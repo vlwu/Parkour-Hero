@@ -172,12 +172,11 @@ export class UIManager {
             const newY = obj.y + offsetY;
 
             if (newX >= 0 && (newX * GRID_CONSTANTS.TILE_SIZE) < (newWidth * GRID_CONSTANTS.TILE_SIZE) && newY >= 0 && (newY * GRID_CONSTANTS.TILE_SIZE) < (newHeight * GRID_CONSTANTS.TILE_SIZE)) {
-                obj.x = newX;
-                obj.y = newY;
-                objectManager.objects.push(obj);
+                objectManager.objects.push({ ...obj, x: newX, y: newY });
             }
         });
         objectManager.render();
+        this.context.selectionManager.clearSelection();
 
         const afterState = {
             width: newWidth,

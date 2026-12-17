@@ -62,7 +62,11 @@ class EditorApp {
 
         Toolbar.setup({
             onNew: () => this.resetEditor(28, 15),
-            onResize: () => DOM.resizeModalOverlay.style.display = 'flex',
+            onResize: () => {
+                DOM.newWidthInput.value = this.context.grid.width;
+                DOM.newHeightInput.value = this.context.grid.height;
+                DOM.resizeModalOverlay.style.display = 'flex';
+            },
             onFileLoad: (e) => this.context.uiManager.handleFileLoad(e),
             onExport: () => this.context.uiManager.handleExport(),
             onTestLevel: () => this.context.previewManager.start(),
@@ -102,6 +106,16 @@ class EditorApp {
             this.context.assets = assetManager.assets;
             this.context.fontRenderer = new FontRenderer(this.context.assets.font_spritesheet);
             DOM.testLevelBtn.disabled = false;
+            this.context.editorView.icons = this.context.palette.renderIcons(this.context.assets);
+            for (const title of document.querySelectorAll('#editor-wrapper h1, #editor-wrapper h2, #resize-modal-content h2')) {
+                const large = title.matches('h1, #resize-modal-content h2');
+                const text = title.textContent;
+                const canvas = this.context.fontRenderer.renderTextToCanvas(text, {
+                    scale: large ? 2 : 1.5, color: large ? '#fff4dd' : '#ffcc83'
+                });
+                title.setAttribute('aria-label', text);
+                title.replaceChildren(canvas);
+            }
         } catch (error) {
             console.error("Editor: Failed to load game assets.", error);
             loadingOverlay.textContent = 'Error loading assets. Preview disabled.';
@@ -224,6 +238,7 @@ class EditorApp {
     }
 
     resetEditor(width, height) {
+        this.context.selectionManager.clearSelection();
         this.context.grid.resize(width, height);
         this.context.objectManager.clear();
         this.context.history.clear();

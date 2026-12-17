@@ -1,6 +1,6 @@
 import { TILESET_CONFIG, TILESET_CONFIG_SPECIAL, SPECIAL_TILE_ID_OFFSET } from '../../entities/tile-definitions.js';
 import { ENEMY_DEFINITIONS } from '../../entities/enemy-definitions.js';
-import { OBJECT_DESCRIPTIONS, PALETTE_ABBREVIATIONS, getPaletteColor } from '../config/EditorSettings.js';
+import { PALETTE_ABBREVIATIONS, getPaletteColor } from '../config/EditorSettings.js';
 import { DOM } from './DOM.js';
 
 export class Palette {
@@ -183,15 +183,13 @@ export class Palette {
     }
 
     _createPaletteItem(type, id, title, abbreviation) {
-        const item = document.createElement('div');
+        const item = document.createElement('button');
         item.className = 'palette-item';
         item.dataset.type = type;
         item.dataset.id = id;
         item.title = title;
         item.textContent = abbreviation;
-        item.style.color = '#fff';
-        item.style.textShadow = '1px 1px 2px rgba(0,0,0,0.7)';
-        item.style.fontSize = '12px';
+        item.setAttribute('aria-label', title);
 
         item.addEventListener('click', () => {
             this.selectedPaletteItem = { type, id };
@@ -199,6 +197,38 @@ export class Palette {
             this.onSelectionChange(this.selectedPaletteItem);
         });
         return item;
+    }
+
+    renderIcons(assets) {
+        const icons = new Map();
+        // Use the first frame of the same sheets the game already loaded.
+        const sprites = {
+            checkpoint: ['checkpoint_active', 64], trophy: ['trophy_idle'],
+            spike: ['spike_two'], fire_trap: ['fire_on', 16], trampoline: ['trampoline_idle'],
+            arrow_bubble: ['arrow_idle', 18], fan: ['fan_off'], saw: ['saw', 38],
+            rock_head: ['rh_idle'], spike_head: ['sh_idle'], falling_platform: ['falling_platform_off'],
+            brown_platform: ['platform_brown_off'], grey_platform: ['platform_grey_off']
+        };
+        for (const item of document.querySelectorAll('.palette-item')) {
+            const id = item.dataset.id;
+            let [key, width] = sprites[id] ?? [id];
+            const enemy = ENEMY_DEFINITIONS[id];
+            if (enemy) {
+                const pose = enemy.animations.idle ? 'idle' : Object.keys(enemy.animations)[0];
+                key = `${enemy.spriteKey}_${pose}`;
+                width = assets[key]?.width / enemy.animations[pose].frameCount;
+            }
+            const image = id === 'player_spawn' ? assets.characters.PinkMan.playerIdle : assets[key];
+            if (!image) continue;
+            const icon = document.createElement('canvas');
+            icon.width = width || (id.startsWith('fruit_') || id === 'player_spawn' ? 32 : image.width);
+            icon.height = image.height;
+            icon.getContext('2d').drawImage(image, 0, 0);
+            item.style.removeProperty('background-color');
+            item.replaceChildren(icon);
+            icons.set(id, { src: image.src, frames: image.width / icon.width });
+        }
+        return icons;
     }
 
     selectTool(toolName) {
@@ -231,7 +261,7 @@ export class Palette {
             const selWidth = sel.width * targetTileset.config.tileWidth;
             const selHeight = sel.height * targetTileset.config.tileHeight;
 
-            targetTileset.ctx.strokeStyle = '#3498db';
+            targetTileset.ctx.strokeStyle = '#ffdf76';
             targetTileset.ctx.lineWidth = 4;
             targetTileset.ctx.strokeRect(tileX + 2, tileY + 2, selWidth - 4, selHeight - 4);
         }
@@ -244,7 +274,7 @@ export class Palette {
 
         document.querySelectorAll('.tool-button').forEach(el => el.classList.remove('selected'));
         if (this.selectedPaletteItem.type === 'tool') {
-            const btn = document.getElementById(`${this.selectedPaletteItem.id}-tool-btn`);
+            const btn = this.selectedPaletteItem.id === 'eraser' ? DOM.eraseToolBtn : DOM.selectToolBtn;
             if (btn) btn.classList.add('selected');
         }
     }

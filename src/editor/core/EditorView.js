@@ -16,8 +16,13 @@ export class EditorView {
             el.style.left = `${obj.x * GRID_CONSTANTS.TILE_SIZE - (obj.width / 2)}px`;
             el.style.top = `${obj.y * GRID_CONSTANTS.TILE_SIZE - (obj.height / 2)}px`;
             el.title = obj.type;
-            el.style.backgroundColor = getPaletteColor(obj.type);
-            el.style.opacity = '0.8';
+            const icon = this.icons?.get(obj.type);
+            if (icon) {
+                el.style.backgroundImage = `url("${icon.src}")`;
+                el.style.backgroundSize = `${icon.frames * 100}% 100%`;
+            } else {
+                el.style.backgroundColor = getPaletteColor(obj.type);
+            }
             let angle = 0;
             if (obj.type === 'fan' || obj.type === 'plant') {
                 switch (obj.direction) {
@@ -34,7 +39,7 @@ export class EditorView {
                 }
             }
             el.style.transform = `rotate(${angle}deg)`;
-            if (obj.type === 'player_spawn') {
+            if (!icon && obj.type === 'player_spawn') {
                 el.innerHTML = '<span style="color: white; font-weight: bold; font-size: 18px;">P</span>';
                 el.style.display = 'flex'; el.style.justifyContent = 'center'; el.style.alignItems = 'center';
             }

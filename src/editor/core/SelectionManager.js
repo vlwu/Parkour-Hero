@@ -37,9 +37,9 @@ export class SelectionManager {
         const width = sel.width * TILE_SIZE;
         const height = sel.height * TILE_SIZE;
 
-        ctx.fillStyle = 'rgba(52, 152, 219, 0.2)';
+        ctx.fillStyle = 'rgba(120, 227, 176, 0.2)';
         ctx.fillRect(x, y, width, height);
-        ctx.strokeStyle = '#3498db';
+        ctx.strokeStyle = '#78e3b0';
         ctx.lineWidth = 2;
         ctx.setLineDash([5, 5]);
         ctx.lineDashOffset = -this.marchingAntsOffset;

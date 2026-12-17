@@ -3,47 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2D Platformer Level Editor</title>
+    <title>Parkour Hero • Level Editor</title>
     <link rel="stylesheet" href="css/editor.style.css">
     <link rel="icon" type="image/png" href="/assets/Traps/Sand Mud Ice/Sand Particle.png">
 </head>
 <body>
     <div id="editor-wrapper">
-        <div id="left-panel">
-            <h2>Tools</h2>
-            <div id="tools-palette">
-                 <button class="tool-button" id="select-tool-btn" title="Select Tool (V)">✓</button>
-                 <button class="tool-button" id="erase-tool-btn" title="Eraser Tool (E)">✗</button>
+        <header id="toolbar">
+            <button id="backBtn" title="Back to Main Menu">‹ Back</button>
+            <h1>Level Editor</h1>
+            <div class="tool-group files">
+                <button id="newBtn">New 28×15</button>
+                <button id="resizeBtn">Resize</button>
+                <input type="file" id="loadFile" accept=".json" hidden>
+                <button id="loadBtn">Load File</button>
+                <button id="exportBtn">Export JSON</button>
             </div>
-            <h2>Tileset</h2>
+            <div class="tool-group">
+                <button id="createLevelBtn" class="success-action">Create Level</button>
+                <button id="testLevelBtn" class="primary-action" title="Test the current level" disabled>Test Level</button>
+            </div>
+        </header>
+
+        <aside id="left-panel" aria-label="Palette">
+            <div id="tools-palette">
+                <button class="tool-button" id="select-tool-btn" title="Select Tool (V)">Select <kbd>V</kbd></button>
+                <button class="tool-button" id="erase-tool-btn" title="Eraser Tool (E)">Eraser <kbd>E</kbd></button>
+            </div>
+            <h2>Terrain</h2>
             <div class="tileset-palette-container">
-                <canvas id="tileset-canvas"></canvas>
+                <canvas id="tileset-canvas" aria-label="Terrain tiles"></canvas>
             </div>
             <h2>Special Tiles</h2>
-             <div class="tileset-palette-container">
-                <canvas id="special-tileset-canvas"></canvas>
+            <div class="tileset-palette-container">
+                <canvas id="special-tileset-canvas" aria-label="Special tiles"></canvas>
             </div>
-            <h2>Items Palette</h2>
-            <div id="items-palette">
+            <h2>Items</h2>
+            <div id="items-palette" class="palette"></div>
+            <h2>Traps</h2>
+            <div id="traps-palette" class="palette"></div>
+            <h2>Enemies</h2>
+            <div id="enemies-palette" class="palette"></div>
+        </aside>
 
-            </div>
-            <h2>Traps Palette</h2>
-            <div id="traps-palette">
-
-            </div>
-            <h2>Enemies Palette</h2>
-            <div id="enemies-palette">
-
-            </div>
-        </div>
-
-        <div id="main-panel">
-            <div id="toolbar">
-                <div class="tool-group">
-                    <label for="levelNameInput">Level Name:</label>
-                    <input type="text" id="levelNameInput" value="My New Level">
-                    <label for="backgroundInput">BG:</label>
-                    <select id="backgroundInput">
+        <main id="main-panel">
+            <div class="level-settings">
+                <label for="levelNameInput">Level name</label>
+                <input type="text" id="levelNameInput" value="My New Level">
+                <label for="backgroundInput">Background</label>
+                <select id="backgroundInput">
                         <option value="background_blue" selected>Blue</option>
                         <option value="background_brown">Brown</option>
                         <option value="background_gray">Gray</option>
@@ -53,53 +61,48 @@
                         <option value="background_red">Red</option>
                         <option value="background_yellow">Yellow</option>
                     </select>
-                </div>
-                <div class="tool-group">
-                    <button id="zoomOutBtn" title="Zoom Out">-</button>
-                    <button id="zoomInBtn" title="Zoom In">+</button>
-                </div>
-                 <div class="tool-group" id="selection-actions" style="display: none;">
-                    <button id="copySelectionBtn" title="Copy (Ctrl+C)">Copy</button>
-                    <button id="cutSelectionBtn" title="Cut (Ctrl+X)">Cut</button>
-                    <button id="deleteSelectionBtn" title="Delete (Del)" class="danger-action">Delete</button>
-                </div>
+            </div>
+            <div id="grid-parent">
+                <div id="grid-frame"><div id="grid-container"></div></div>
+            </div>
+            <footer>
                 <div class="tool-group">
                     <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>Undo</button>
                     <button id="redoBtn" title="Redo (Ctrl+Y)" disabled>Redo</button>
                 </div>
+                <span id="grid-size"></span>
                 <div class="tool-group">
-                    <button id="backBtn" class="danger-action" title="Back to Main Menu">Back</button>
-                    <button id="newBtn">New 28x15</button>
-                    <button id="resizeBtn">Resize</button>
-                    <input type="file" id="loadFile" accept=".json" style="display: none;">
-                    <button id="loadBtn">Load File</button>
-                    <button id="exportBtn">Export to JSON</button>
-                    <button id="createLevelBtn" class="success-action">Create Level</button>
-                    <button id="testLevelBtn" class="primary-action" title="Test the current level" disabled>Test Level</button>
+                    <button id="zoomOutBtn" aria-label="Zoom out" title="Zoom Out">−</button>
+                    <output id="zoom-value"></output>
+                    <button id="zoomInBtn" aria-label="Zoom in" title="Zoom In">+</button>
                 </div>
-            </div>
-            <div id="grid-parent">
-                <div id="grid-container">
-                    <!-- The grid and objects will be drawn on this canvas -->
-                </div>
-            </div>
-        </div>
+            </footer>
+        </main>
 
-        <div id="right-panel">
+        <aside id="right-panel">
             <h2>Properties</h2>
             <div id="properties-panel">
                 <p>Select an object to see its properties.</p>
             </div>
-             <div id="instructions">
-                <h3>Instructions</h3>
-                <p><strong>Left-Click:</strong> Use selected tool (Paint, Erase, Select).</p>
-                <p><strong>Drag Object:</strong> Left-click and drag to reposition.</p>
-                <p><strong>Right-Click:</strong> Deselect tool or cancel action.</p>
-                <p><strong>Undo/Redo:</strong> Use buttons or Ctrl+Z / Ctrl+Y.</p>
+            <div class="tool-group" id="selection-actions" style="display: none;">
+                <button id="copySelectionBtn" title="Copy (Ctrl+C)">Copy</button>
+                <button id="cutSelectionBtn" title="Cut (Ctrl+X)">Cut</button>
+                <button id="deleteSelectionBtn" title="Delete (Del)" class="danger-action">Delete</button>
             </div>
-        </div>
+            <section id="instructions">
+                <h2>Controls</h2>
+                <dl>
+                    <dt>Use tool</dt><dd>Left click</dd>
+                    <dt>Move object</dt><dd>Drag</dd>
+                    <dt>Cancel</dt><dd>Right click / Esc</dd>
+                    <dt>Undo / Redo</dt><dd>Ctrl + Z / Y</dd>
+                    <dt>Copy / Cut</dt><dd>Ctrl + C / X</dd>
+                    <dt>Paste</dt><dd>Ctrl + V</dd>
+                    <dt>Delete</dt><dd>Del</dd>
+                </dl>
+            </section>
+        </aside>
     </div>
-
 
     <div id="game-preview-container" style="display: none;">
 
@@ -125,15 +128,15 @@
             <div class="resize-anchor-section">
                 <label>Anchor Point:</label>
                 <div id="anchor-grid">
-                    <div class="anchor-point" data-anchor="top-left"></div>
-                    <div class="anchor-point" data-anchor="top-center"></div>
-                    <div class="anchor-point" data-anchor="top-right"></div>
-                    <div class="anchor-point" data-anchor="middle-left"></div>
-                    <div class="anchor-point selected" data-anchor="center"></div>
-                    <div class="anchor-point" data-anchor="middle-right"></div>
-                    <div class="anchor-point" data-anchor="bottom-left"></div>
-                    <div class="anchor-point" data-anchor="bottom-center"></div>
-                    <div class="anchor-point" data-anchor="bottom-right"></div>
+                    <button class="anchor-point" data-anchor="top-left" aria-label="Anchor top-left"></button>
+                    <button class="anchor-point" data-anchor="top-center" aria-label="Anchor top-center"></button>
+                    <button class="anchor-point" data-anchor="top-right" aria-label="Anchor top-right"></button>
+                    <button class="anchor-point" data-anchor="middle-left" aria-label="Anchor middle-left"></button>
+                    <button class="anchor-point selected" data-anchor="center" aria-label="Anchor center"></button>
+                    <button class="anchor-point" data-anchor="middle-right" aria-label="Anchor middle-right"></button>
+                    <button class="anchor-point" data-anchor="bottom-left" aria-label="Anchor bottom-left"></button>
+                    <button class="anchor-point" data-anchor="bottom-center" aria-label="Anchor bottom-center"></button>
+                    <button class="anchor-point" data-anchor="bottom-right" aria-label="Anchor bottom-right"></button>
                 </div>
             </div>
             <div class="resize-button-group">

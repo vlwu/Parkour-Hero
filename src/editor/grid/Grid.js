@@ -80,18 +80,18 @@ export class Grid {
     drawGridLines() {
         const TILE_SIZE = GRID_CONSTANTS.TILE_SIZE;
         this.gridLinesCtx.clearRect(0, 0, this.gridLinesCanvas.width, this.gridLinesCanvas.height);
-        this.gridLinesCtx.strokeStyle = 'rgba(149, 165, 166, 0.1)';
+        this.gridLinesCtx.strokeStyle = 'rgba(184, 179, 232, 0.2)';
         this.gridLinesCtx.lineWidth = 1;
         for (let x = 0; x <= this.width; x++) {
             this.gridLinesCtx.beginPath();
-            this.gridLinesCtx.moveTo(x * TILE_SIZE, 0);
-            this.gridLinesCtx.lineTo(x * TILE_SIZE, this.height * TILE_SIZE);
+            this.gridLinesCtx.moveTo(x * TILE_SIZE + 0.5, 0);
+            this.gridLinesCtx.lineTo(x * TILE_SIZE + 0.5, this.height * TILE_SIZE);
             this.gridLinesCtx.stroke();
         }
         for (let y = 0; y <= this.height; y++) {
             this.gridLinesCtx.beginPath();
-            this.gridLinesCtx.moveTo(0, y * TILE_SIZE);
-            this.gridLinesCtx.lineTo(this.width * TILE_SIZE, y * TILE_SIZE);
+            this.gridLinesCtx.moveTo(0, y * TILE_SIZE + 0.5);
+            this.gridLinesCtx.lineTo(this.width * TILE_SIZE, y * TILE_SIZE + 0.5);
             this.gridLinesCtx.stroke();
         }
     }
@@ -105,7 +105,7 @@ export class Grid {
         const scaleX = availableWidth / gridPixelWidth;
         const scaleY = availableHeight / gridPixelHeight;
 
-        this.setZoom(Math.min(1.0, scaleX, scaleY));
+        this.setZoom(Math.min(2, scaleX, scaleY));
     }
 
     setZoom(level) {
@@ -118,7 +118,12 @@ export class Grid {
     }
 
     applyZoom() {
+        const frame = DOM.gridContainer.parentElement;
+        frame.style.width = `${this.width * GRID_CONSTANTS.TILE_SIZE * this.zoomLevel}px`;
+        frame.style.height = `${this.height * GRID_CONSTANTS.TILE_SIZE * this.zoomLevel}px`;
         DOM.gridContainer.style.transform = `scale(${this.zoomLevel})`;
+        document.getElementById('zoom-value').value = `${Math.round(this.zoomLevel * 100)}%`;
+        document.getElementById('grid-size').textContent = `${this.width} × ${this.height} tiles`;
     }
 
     paintCell(index, tileIdStr) {
