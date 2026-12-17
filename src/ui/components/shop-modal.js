@@ -2,7 +2,7 @@ import { menuStyles } from './menu-styles.js';
 import { LitElement, html, css } from 'lit';
 import { map } from 'lit/directives/map.js';
 import { eventBus } from '../../utils/event-bus.js';
-import { COSMETICS } from '../../utils/constants.js';
+import { COSMETICS, PARTICLE_CONFIGS } from '../../utils/constants.js';
 import { ParticleSystemWebGL } from '../../systems/particle-system-webgl.js';
 import './bitmap-text.js';
 import './animated-sprite-card.js';
@@ -159,6 +159,7 @@ export class ShopModal extends LitElement {
 
       let lastTime = performance.now();
       let stateTime = 0;
+      let previousItem;
       let playerPos = { x: 75, y: 75 };
       let direction = 1;
       let particleTimer = 0;
@@ -202,6 +203,13 @@ export class ShopModal extends LitElement {
           const currentItem = categoryItems.find(c => c.id === this.previewedItem);
           const previewConf = currentItem ? currentItem.preview : null;
 
+          if (previousItem !== this.previewedItem) {
+              previousItem = this.previewedItem;
+              ghostTrails.length = 0;
+              particleTimer = 0;
+              stateTime = previewConf?.type === 'death' ? 1.65 : 0;
+          }
+
           if (previewConf && previewConf.type === 'dash') {
               playerPos.x += direction * 200 * dt;
               if (playerPos.x > 120) direction = -1;
@@ -236,7 +244,7 @@ export class ShopModal extends LitElement {
                       });
                   }
               }
-              if (stateTime < 1.0) drawPlayer = false; 
+              drawPlayer = stateTime >= (PARTICLE_CONFIGS[previewConf.particle]?.life ?? 1);
               playerPos = { x: 75, y: 75 };
           } else if (previewConf && previewConf.type === 'aura') {
               playerPos = { x: 75, y: 75 };

@@ -3,27 +3,7 @@ import { TextureAtlas } from '../core/gl-utils.js';
 import vertexShaderSource from '../shaders/particle.vert?raw';
 import fragmentShaderSource from '../shaders/particle.frag?raw';
 import { PARTICLE_CONFIGS } from '../utils/constants.js';
-
-function hslToRgb(h, s, l) {
-    let r, g, b;
-    if (s === 0) { r = g = b = l; }
-    else {
-        const hue2rgb = (p, q, t) => {
-            if (t < 0) t += 1;
-            if (t > 1) t -= 1;
-            if (t < 1 / 6) return p + (q - p) * 6 * t;
-            if (t < 1 / 2) return q;
-            if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-            return p;
-        };
-        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-        const p = 2 * l - q;
-        r = hue2rgb(p, q, h + 1 / 3);
-        g = hue2rgb(p, q, h);
-        b = hue2rgb(p, q, h - 1 / 3);
-    }
-    return [r, g, b, 1.0];
-}
+import { cosmeticEffects } from './cosmetic-effects.js';
 
 export class ParticleSystemWebGL {
     constructor(gl, assets) {
@@ -33,6 +13,7 @@ export class ParticleSystemWebGL {
         this.activeParticles = [];
         this.inactivePool = [];
         this.poolSize = 1000;
+        this.pixelData = new Float32Array(this.poolSize * 13);
 
         for (let i = 0; i < this.poolSize; i++) {
             this.inactivePool.push({});
@@ -183,10 +164,31 @@ export class ParticleSystemWebGL {
         const config = PARTICLE_CONFIGS[type];
         if (!config) return;
 
+        const effect = cosmeticEffects[type];
+        if (effect) {
+            // Refresh a single shield rim so its outline stays crisp during movement.
+            if (type === 'bubble_shield_base') {
+                const rim = this.activeParticles.find(p => p.effect === effect);
+                if (rim) {
+                    rim.x = x;
+                    rim.y = y;
+                    rim.life = rim.maxLife;
+                    return;
+                }
+            }
+            const p = this.inactivePool.pop();
+            if (!p) return;
+            Object.assign(p, { x, y, effect, life: config.life, maxLife: config.life,
+                phase: Math.random() * Math.PI * 2, dir: direction === 'right' ? 1 : -1 });
+            this.activeParticles.push(p);
+            return;
+        }
+
         for (let i = 0; i < config.count; i++) {
             if (this.inactivePool.length === 0) break;
 
             const p = this.inactivePool.pop();
+            p.effect = null;
 
             let angle;
             const currentBaseSpeed = particleSpeed || config.baseSpeed;
@@ -202,9 +204,6 @@ export class ParticleSystemWebGL {
             }
             else if (type === 'wing_flap' || type === 'bolt_trail') {
                 angle = (Math.PI / 2) + (Math.random() - 0.5) * (Math.PI / 3);
-            }
-            else if (type === 'radiant_ray') {
-                angle = Math.random() * Math.PI * 2;
             }
             else if (type.includes('death') || type === 'radish_leaf' || type === 'bee_bullet_pieces' || type === 'plant_bullet_pieces' || type === 'trunk_bullet_pieces') angle = Math.random() * Math.PI * 2;
             else if (type.includes('dash')) angle = (direction === 'right' ? Math.PI : 0) + (Math.random() - 0.5) * (Math.PI / 2);
@@ -227,15 +226,6 @@ export class ParticleSystemWebGL {
             p.x = x; 
             p.y = y;
             
-            if (config.behavior === 'implosion') {
-                const r = 50; 
-                p.x = x + Math.cos(angle) * r;
-                p.y = y + Math.sin(angle) * r;
-            } else if (config.behavior === 'glitch') {
-                p.x += (Math.random() - 0.5) * 40;
-                p.y += (Math.random() - 0.5) * 40;
-            }
-
             p.vx = Math.cos(angle) * speed;
             p.vy = Math.sin(angle) * speed;
             p.life = config.life + Math.random() * (config.lifeVariance ?? 0.3);
@@ -247,7 +237,6 @@ export class ParticleSystemWebGL {
             p.spriteKey = config.spriteKey;
             p.gravity = config.gravity;
             p.shape = config.shape || 0.0;
-            p.behavior = config.behavior || 'normal';
             p.fadeOut = config.fadeOut !== undefined ? config.fadeOut : true;
             p.animation = config.animation ? { ...config.animation, frameTimer: 0, currentFrame: 0 } : null;
 
@@ -257,24 +246,7 @@ export class ParticleSystemWebGL {
                 p.leafIndex = Math.random() > 0.5 ? 0 : 1;
             }
 
-            if (p.behavior === 'random_color') {
-                const r = Math.random();
-                if (r < 0.33) p.color = [1, 0.2, 0.2, 1];
-                else if (r < 0.66) p.color = [0.2, 1, 0.2, 1];
-                else p.color = [0.2, 0.2, 1, 1];
-            } else if (p.behavior === 'glitch') {
-                const saturatedColors = [
-                    [1.0, 0.0, 0.0, 1.0], // Red
-                    [0.0, 1.0, 0.0, 1.0], // Green
-                    [0.0, 0.0, 1.0, 1.0], // Blue
-                    [1.0, 1.0, 0.0, 1.0], // Yellow
-                    [0.0, 1.0, 1.0, 1.0], // Cyan
-                    [1.0, 0.0, 1.0, 1.0]  // Magenta
-                ];
-                p.color = saturatedColors[Math.floor(Math.random() * saturatedColors.length)];
-            } else {
-                p.color = config.color ? [...config.color] : [1.0, 1.0, 1.0, 1.0];
-            }
+            p.color = config.color ? [...config.color] : [1.0, 1.0, 1.0, 1.0];
 
             this.activeParticles.push(p);
         }
@@ -291,39 +263,13 @@ export class ParticleSystemWebGL {
                     this.activeParticles[i] = last;
                 }
                 this.inactivePool.push(p);
-            } else {
+            } else if (!p.effect) {
                 p.x += p.vx * dt;
                 p.y += p.vy * dt;
                 p.vy += p.gravity * dt;
                 
                 if (p.fadeOut) {
                     p.alpha = Math.min(1.0, p.life / 1.5);
-                }
-
-                const pct = p.life / p.maxLife;
-
-                if (p.behavior === 'rainbow') {
-                    const hue = (p.life * 2) % 1;
-                    p.color = hslToRgb(hue, 1, 0.6);
-                } else if (p.behavior === 'glitch') {
-                    if (Math.random() > 0.5) {
-                        p.x += (Math.random() - 0.5) * 12;
-                        p.y += (Math.random() - 0.5) * 12;
-                    }
-                    if (Math.random() > 0.8) {
-                        p.size = (Math.random() * 8) + 8;
-                    }
-                } else if (p.behavior === 'fire') {
-                    if (pct > 0.5) {
-                        p.color = [1.0, (1 - pct) * 1.5, 0.0, 0.8]; 
-                    } else {
-                        p.color = [0.3, 0.3, 0.3, pct * 2.0];
-                    }
-                    p.size *= 0.95;
-                } else if (p.behavior === 'starfall') {
-                    p.alpha = ((Math.sin(p.life * 20) + 1) / 2) * pct;
-                    if (Math.random() < 0.1) p.color = [1.0, 1.0, 0.5, 0.9];
-                    else p.color = [0.8, 0.8, 1.0, 0.9];
                 }
 
                 if (p.animation) {
@@ -358,6 +304,7 @@ export class ParticleSystemWebGL {
 
         const particlesByTexture = new Map();
         for (const p of this.activeParticles) {
+            if (p.effect) continue;
             const textureInfo = this.textures[p.spriteKey];
             if (!textureInfo) continue;
             
@@ -425,8 +372,47 @@ export class ParticleSystemWebGL {
             gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
         }
 
+        this._renderCosmetics();
         gl.bindVertexArray(null);
         gl.disable(gl.BLEND);
+    }
+
+    _renderCosmetics() {
+        // Stream pixel art in bounded batches using the existing solid-square shader.
+        const gl = this.gl;
+        const data = this.pixelData;
+        let count = 0;
+        let originX, originY;
+        const flush = () => {
+            if (!count) return;
+            gl.bindTexture(gl.TEXTURE_2D, this.atlas.glTexture);
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.particleBuffer);
+            gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, count * 13);
+            gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+            count = 0;
+        };
+        const dot = (x, y, size, color, alpha) => {
+            if (size < 0.5 || alpha <= 0) return;
+            const offset = count * 13;
+            data[offset] = Math.round(originX + x);
+            data[offset + 1] = Math.round(originY + y);
+            data[offset + 2] = Math.round(size);
+            data[offset + 3] = alpha;
+            // Texture coordinates (4..7) are unused for solid squares.
+            data[offset + 8] = (color >> 16) / 255;
+            data[offset + 9] = ((color >> 8) & 255) / 255;
+            data[offset + 10] = (color & 255) / 255;
+            data[offset + 11] = 1;
+            data[offset + 12] = 1;
+            if (++count === this.poolSize) flush();
+        };
+        for (const p of this.activeParticles) {
+            if (!p.effect) continue;
+            originX = p.x;
+            originY = p.y;
+            p.effect(dot, 1 - p.life / p.maxLife, p.phase, p.dir);
+        }
+        flush();
     }
 
     reset() {

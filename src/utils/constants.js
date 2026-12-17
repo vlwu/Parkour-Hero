@@ -284,16 +284,16 @@ export const PARTICLE_CONFIGS = {
     // Cosmetics - Dash Trails
     default_dash: { count: 8, baseSpeed: 180, spriteKey: 'dust_particle', life: 0.5, gravity: 50, size: 12 },
     phantom_dash: { count: 0 },
-    rainbow_dash: { count: 3, baseSpeed: 50, spriteKey: 'dust_particle', life: 0.5, gravity: 20, behavior: 'rainbow' },
+    rainbow_dash: { life: 0.32 },
     leaf_dash: { count: 4, baseSpeed: 100, spriteKey: 'radish_leaves', life: 0.6, gravity: 30, size: 14 },
-    fiery_comet_dash: { count: 8, baseSpeed: 100, spriteKey: 'dust_particle', life: 0.5, gravity: -40, color: [1.0, 0.2, 0.0, 0.8], size: 16, behavior: 'fire' },
-    starfall_dash: { count: 5, baseSpeed: 40, spriteKey: 'dust_particle', life: 0.8, gravity: 20, size: 8, color: [0.8, 0.8, 1.0, 0.9], behavior: 'starfall', fadeOut: false },
+    fiery_comet_dash: { life: 0.36 },
+    starfall_dash: { life: 0.45 },
     
     // Cosmetics - Death Effects
     default_death: { count: 25, baseSpeed: 150, spriteKey: 'dust_particle', life: 0.8, gravity: 150, size: 14 },
-    shatter_death: { count: 40, baseSpeed: 250, spriteKey: 'dust_particle', life: 1.0, gravity: 300, size: 12, behavior: 'random_color' },
-    ascension_death: { count: 40, baseSpeed: 40, spriteKey: 'dust_particle', life: 1.5, gravity: -150, color: [0.5, 1.0, 1.0, 0.9], size: 12 },
-    implosion_death: { count: 50, baseSpeed: -200, spriteKey: 'dust_particle', life: 0.8, gravity: 0, color: [0.2, 0.0, 0.3, 1.0], behavior: 'implosion', size: 16 },
+    shatter_death: { life: 1 },
+    ascension_death: { life: 1.5 },
+    implosion_death: { life: 0.8 },
     
     impact_yellow: { count: 1, baseSpeed: 0, spriteKey: 'impact_yellow', life: 8 * 0.08, gravity: 0, size: 96, animation: { frameCount: 8, frameSpeed: 0.08 }, fadeOut: false },
     lightning_burst_violet: { count: 1, baseSpeed: 0, spriteKey: 'lightning_burst_violet', life: 10 * 0.06, gravity: 0, size: 48, animation: { frameCount: 10, frameSpeed: 0.06 }, fadeOut: false },
@@ -304,11 +304,11 @@ export const PARTICLE_CONFIGS = {
     spell_death_red: { count: 1, baseSpeed: 0, spriteKey: 'spell_death_red', life: 50 * 0.02, gravity: 0, size: 64, animation: { frameCount: 50, frameSpeed: 0.02 }, fadeOut: false },
 
     // Cosmetics - Auras
-    supercharge_aura: { count: 1, baseSpeed: 100, spriteKey: 'dust_particle', life: 0.5, gravity: -150, color: [1.0, 0.8, 0.1, 0.8], size: 16 },
-    orbit_node: { count: 1, baseSpeed: 0, spriteKey: 'dust_particle', life: 0.15, gravity: 0, color: [0.0, 1.0, 1.0, 1.0], size: 12 },
-    bubble_shield_base: { count: 1, baseSpeed: 0, spriteKey: 'dust_particle', life: 0.15, gravity: 0, size: 42, color: [0.4, 0.8, 1.0, 0.6], shape: 0.0 },
-    bubble_trail: { count: 1, baseSpeed: 20, spriteKey: 'dust_particle', life: 0.4, gravity: -20, size: 8, color: [0.5, 0.8, 1.0, 0.6] },
-    radiant_ray: { count: 2, baseSpeed: 60, spriteKey: 'dust_particle', life: 0.4, gravity: 0, size: 6, color: [0.95, 0.95, 1.0, 0.8], shape: 1.0, fadeOut: true }
+    supercharge_aura: { life: 0.36 },
+    orbit_node: { life: 0.16 },
+    bubble_shield_base: { life: 0.15 },
+    bubble_trail: { life: 0.46 },
+    radiant_ray: { life: 0.52 }
 };
 
 export const COSMETICS = {
